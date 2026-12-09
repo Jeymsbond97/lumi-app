@@ -71,3 +71,18 @@ describe('wantsHd', () => {
     expect(wantsHd(640, 1)).toBe(false);
   });
 });
+
+describe('the big picture on a slow Wi-Fi', () => {
+  const { averageLoad, SLOW_BIG_MS } = jest.requireActual('../camera') as typeof import('../camera');
+  it('takes the first load time as the average', () => {
+    expect(averageLoad(null, 300)).toBe(300);
+  });
+  it('one slow picture among fast ones does not count as slow', () => {
+    expect(averageLoad(200, 700)).toBeLessThan(SLOW_BIG_MS);
+  });
+  it('slow pictures one after the other do', () => {
+    let a: number | null = null;
+    for (const ms of [900, 1200, 1000]) a = averageLoad(a, ms);
+    expect(a).toBeGreaterThan(SLOW_BIG_MS);
+  });
+});
