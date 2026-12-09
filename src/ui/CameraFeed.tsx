@@ -6,6 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Image, PixelRatio, StyleSheet, Text, View } from 'react-native';
 import {
   cameraLive,
+  averageLoad,
+  BIG_RETRY_MS,
   FRAME_MS,
   FRAME_TIMEOUT_MS,
   hdUrl,
@@ -14,6 +16,7 @@ import {
   infoUrl,
   latestUrl,
   RETRY_MS,
+  SLOW_BIG_MS,
   type CameraInfo,
   type CameraName,
 } from '../lib/camera';
@@ -72,10 +75,14 @@ export function CameraFeed({
     let on = true;
     let shown = shownSlot.current;
     let pending: string | null = null;
+    let pendingBig = false;
     let askedAt = 0;
     let fails = 0;
     let big = sharp; // falls back to the 640 px picture when the robot has no hd.jpg yet
     let bigSeen = false;
+    // a Wi-Fi too slow for the big picture: the small one for a while, then the big one is tried again
+    let bigLoad: number | null = null;
+    let smallUntil = 0;
     let next: ReturnType<typeof setTimeout> | undefined;
     let watchdog: ReturnType<typeof setTimeout> | undefined;
 
@@ -87,7 +94,9 @@ export function CameraFeed({
     const ask = () => {
       if (!on) return;
       const slot: Slot = shown === 0 ? 1 : 0;
-      const uri = (big ? hdUrl : latestUrl)(baseUrl, name, nextNumber());
+      const useBig = big && Date.now() >= smallUntil;
+      pendingBig = useBig;
+      const uri = (useBig ? hdUrl : latestUrl)(baseUrl, name, nextNumber());
       pending = uri;
       askedAt = Date.now();
       setUris((u) => (slot === 0 ? [uri, u[1]] : [u[0], uri]));
@@ -98,6 +107,7 @@ export function CameraFeed({
       if (!on || uri !== pending) return;
       clearTimeout(watchdog);
       pending = null;
+      if (pendingBig && bigSeen) smallUntil = Date.now() + BIG_RETRY_MS; // the big one did not arrive in time
       if (big && !bigSeen) {
         big = false;
         return later(ask, 0);
@@ -112,6 +122,13 @@ export function CameraFeed({
       pending = null;
       fails = 0;
       if (big) bigSeen = true;
+      if (pendingBig) {
+        bigLoad = averageLoad(bigLoad, Date.now() - askedAt);
+        if (bigLoad > SLOW_BIG_MS) {
+          smallUntil = Date.now() + BIG_RETRY_MS;
+          bigLoad = null;
+        }
+      }
       shown = slot;
       shownSlot.current = slot;
       setFailed(false);

@@ -20,6 +20,16 @@ export const CAMERA_ASPECT = 16 / 9;
 export const FRAME_MS = 200;
 /** A picture that has not arrived by then is given up and asked for again. */
 export const FRAME_TIMEOUT_MS = 4000;
+/** The big picture (hd.jpg, about 140 kB) taking longer than this on average is too slow for the Wi-Fi: the 640 px one
+ *  (about 30 kB) is asked for instead, so the video moves instead of standing (owner, 2026-12-09: the cameras froze
+ *  on the tablet; a picture took 1 to 3 s there). */
+export const SLOW_BIG_MS = 450;
+/** After this long on the small picture the big one gets another try. */
+export const BIG_RETRY_MS = 30000;
+/** The running average of the load time: this share comes from the newest picture. */
+export const LOAD_SHARE = 0.4;
+export const averageLoad = (average: number | null, ms: number) => (average === null ? ms : average + LOAD_SHARE * (ms - average));
+
 /** After a failed picture, wait this long before asking again. */
 export const RETRY_MS = 1000;
 /** How often the camera's state (/info) is asked while the panel is open. */
