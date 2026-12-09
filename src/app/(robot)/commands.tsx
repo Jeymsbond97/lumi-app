@@ -623,19 +623,26 @@ export default function CommandsScreen() {
   const size = clamp(13, 0.024 * h, 17);
   const modesText = clamp(13, 0.024 * h, 18); // ModesPanel's sizes: its switches stay clear
   const switchW = clamp(36, 0.06 * h, 46);
-  const left = 26 + inset.left + 16 + 10 + modesText * 1.6 + modesText * 6.4 + switchW + 16;
+  const leftFree = 26 + inset.left + 16 + 10 + modesText * 1.6 + modesText * 6.4 + switchW + 16;
   // the joystick bottom right (owner, 2026-11-23) keeps the tiles clear of it, as the readings or the task card do
   // the task card's room is kept free whether a task runs or not, so the tiles do not jump when one starts or ends
   // (owner, 2026-11-23, seen on TALK)
-  const right = 24 + inset.right + Math.max(clamp(220, 0.42 * h, 340) + 12, joystickSize(h) + 16);
+  const rightFree = 24 + inset.right + Math.max(clamp(220, 0.42 * h, 340) + 12, joystickSize(h) + 16);
   const top = 14 + inset.top + Math.max(44, 0.075 * h);
   const bottom = 18 + inset.bottom + DOCK_SPACE;
-  const area: Box = { left, right, top, bottom };
-  const inner = Math.max(200, w - left - right);
   const gap = size * 0.6;
   // tiles from 6.8 text sizes wide: five in a row on the tablet beside the joystick too (owner, 2026-11-23; a
   // 1024 x 600 tablet leaves about 600 px between the modes and the joystick)
-  const cols = clamp(2, Math.floor((inner + gap) / (size * 6.8 + gap)), 5);
+  const colsIn = (width: number) => clamp(2, Math.floor((width + gap) / (size * 6.8 + gap)), 5);
+  // in the middle of the screen (owner, 2026-12-09: more room on one side than the other): both sides as wide as
+  // the wider one, where that costs no tile in a row; a narrow screen keeps all the room between the two sides
+  const side = Math.max(leftFree, rightFree);
+  const centred = colsIn(w - 2 * side) === colsIn(w - leftFree - rightFree);
+  const left = centred ? side : leftFree;
+  const right = centred ? side : rightFree;
+  const area: Box = { left, right, top, bottom };
+  const inner = Math.max(200, w - left - right);
+  const cols = colsIn(inner);
   // whole pixels with one to spare per tile: an exact fraction rounds up on a tablet and the last tile of a row
   // drops to the next one (owner, 2026-11-23: four in a row where five fit)
   const fit = (n: number) => Math.floor((inner - gap * (n - 1)) / n) - 1;
@@ -691,6 +698,12 @@ export default function CommandsScreen() {
     const why = tile.off ?? blocked(tile.needs ?? [], ready);
     // MISSIONS' task buttons: one row filling the width, icon beside the word
     const row = group === 'mission';
+    // the name on one line: smaller letters where the tile is too narrow for it (owner, 2026-12-09: MOVE OBJECT broke
+    // in two), down to 0.66 text sizes, below that two lines; a Latin letter is 0.6 of its size wide, a Korean one 1
+    const name = t(tile.label);
+    const room = (width ?? (tile.wide ? inner : tileW)) - 2 * size * 0.8 - 2;
+    const wide = [...name].reduce((n, ch) => n + (ch.charCodeAt(0) < 0x2e80 ? 0.6 : 1), 0);
+    const labelSize = row ? size * 0.92 : clamp(size * 0.66, (room - name.length) / wide, size * 0.92);
     return (
       <Pressable
         key={tile.label}
@@ -709,11 +722,11 @@ export default function CommandsScreen() {
         ]}
       >
         <CommandIcon name={tile.icon} size={size * (row ? 1.3 : 1.7)} color={tile.red && !why ? mono.red : mono.text} />
-        <Text style={[styles.tileLabel, { fontSize: size * 0.92 }, tile.red && !why && styles.tileLabelRed]} numberOfLines={row ? 1 : 2}>
-          {t(tile.label)}
+        <Text style={[styles.tileLabel, { fontSize: labelSize }, tile.red && !why && styles.tileLabelRed]} numberOfLines={row ? 1 : 2}>
+          {name}
         </Text>
         {tile.hint && (
-          <Text style={[styles.tileHint, { fontSize: size * 0.72 }]} numberOfLines={2}>
+          <Text style={[styles.tileHint, { fontSize: size * 0.72 }]} numberOfLines={3}>
             {t(tile.hint)}
           </Text>
         )}
