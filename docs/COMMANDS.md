@@ -9,7 +9,8 @@ are plain functions in `src/lib/commands.ts`, tested in `src/lib/__tests__/comma
 
 - The content sits in the free middle of the screen: right of the modes (Greeter, Patrol, Wave, Welcome stay on the
   left: most commands need one of them), left of the readings, or of the task card while a task runs, under the power
-  chips and above the Dock. STOP (bottom left), the Dock, the battery and the task card stay on top, as on every screen.
+  chips and above the Dock. It is centred on the screen (both sides as wide as the wider one) where that costs no
+  tile in a row (owner, 2026-12-09); a narrower screen uses all the room between the two sides. STOP (bottom left), the Dock, the battery and the task card stay on top, as on every screen.
 - **Groups** on top: ARM & OBJECTS, MISSIONS, ARM SETUP. One group's tiles show at a time, so a
   phone (landscape, about 844 × 390) fits them; the tile grid scrolls. ARM SETUP shows the arm settings panel instead
   of tiles (below). ARM & OBJECTS holds the main commands, most used first (Go charge, Wave, Sing, Follow me, Go to;
@@ -151,7 +152,11 @@ Layout (`armSetupLayout` in `lib/arm.ts`):
 - **Wide** when the free width is at least 48 text sizes (a tablet): the header across the top; left two thirds the
   3D view with its read-out (about two thirds of the height) over the JOINTS / POSES panel; right third SPACE ADJUST,
   GRIPPER and the speed, one card with quiet section labels. Nothing scrolls but the poses. Holds start at once.
-- **Compact** otherwise (a phone on its side, a tablet while the task card is open): the 3D view on the left (40 %,
+- **One column** on a screen too narrow for the wide layout but at least 560 high (a tablet; owner, 2026-12-09): the
+  3D view on top (0.45 of the height, STOP ARM on its corner, the hand's position on one line under it), and under it one list that scrolls: JOINTS (six
+  rings in a row), SPACE ADJUST with a small Open and Close under the pad, the speed on its ticked scale, POSES with
+  Save. Holds start after 120 ms, as in the compact layout.
+- **Compact** otherwise (a phone on its side): the 3D view on the left (40 %,
   STOP ARM on its corner; the arm chip is the shared one in the top bar), the controls in tabs in the middle (JOINTS
   as a sideways strip of rings, POSES, MOVE: the pad and the gripper), the speed as an upright fader on the right,
   always in view (`ui/SpeedFader.tsx`). Because the controls scroll, holds start only once the finger has stayed
