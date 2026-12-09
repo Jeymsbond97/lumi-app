@@ -9,6 +9,7 @@
 // Holding stops on release, on a second finger, on leaving the screen or this group, in the background, on STOP and
 // on a failure (ui/useJogHold). How each tap went is told on the Commands status line (onReport).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSteadyWindow } from '../lib/steadyWindow';
 import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -62,6 +63,8 @@ const ARM_VIEW: SceneState = { view: 'arm', armState: 'off', charging: false };
 /** The simulation's grey (web/home3d.html SIM_BG): the 3D card's colour from the first frame, the scene fades in over it. */
 const SIM_GREY = '#767b82';
 const CARD_RADIUS = 16;
+/** From this window height the narrow layout is one column (a tablet); lower, a phone on its side keeps the tabs. */
+const ARM_SETUP_STACK_H = 560;
 
 /** How a tap went, for the Commands status line: a text of the app (key) or the robot's own reason. */
 export interface ArmReport {
@@ -121,6 +124,7 @@ export function ArmSetupPanel({
   const { connection, status, joints } = useRobot();
   const url = connection.baseUrl;
   const focused = useIsFocused();
+  const { height: winH } = useSteadyWindow();
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const [tab, setTab] = useState<Tab>('joints');
   const [tcp, setTcp] = useState<Tcp | null>(null);
@@ -323,6 +327,8 @@ export function ArmSetupPanel({
   const gap = size * 0.6;
   const lay = armSetupLayout(width, size, gap);
   const wide = lay.kind === 'wide';
+  // a screen high enough to put the parts under each other (a phone on its side is not)
+  const stacked = !wide && winH >= ARM_SETUP_STACK_H;
   const touch = Math.max(44, Math.round(size * 3));
   const [jointArea, setJointArea] = useState({ w: 0, h: 0 });
   const [padArea, setPadArea] = useState({ w: 0, h: 0 });
@@ -370,7 +376,7 @@ export function ArmSetupPanel({
   // ---------- the 3D arm and its TCP read-out ----------
   const parts = tcp ? tcpParts(tcp) : null;
   const sim = (
-    <View style={[styles.card, styles.sim, wide ? styles.simWide : { width: (lay as { scene: number }).scene }]}>
+    <View style={[styles.card, styles.sim, wide ? styles.simWide : stacked ? styles.grow : { width: (lay as { scene: number }).scene }]}>
       <View style={styles.grow}>{focused && <LumiScene state={scene} initial={scene ?? ARM_VIEW} background={SIM_GREY} />}</View>
       {!wide && (
         <Pressable
@@ -384,9 +390,9 @@ export function ArmSetupPanel({
         </Pressable>
       )}
       {parts && (
-        <View style={[styles.tcp, { paddingHorizontal: Math.max(CARD_RADIUS, size * 0.9), paddingVertical: size * 0.5 }]}>
+        <View style={[styles.tcp, stacked && styles.tcpLine, { paddingHorizontal: Math.max(CARD_RADIUS, size * 0.9), paddingVertical: size * (stacked ? 0.3 : 0.5) }]}>
           {parts.map((p) => (
-            <Text key={p.key} style={[styles.tcpPart, { fontSize: size * (wide ? 0.72 : 0.6) }, !wide && styles.tcpThird]} numberOfLines={1}>
+            <Text key={p.key} style={[styles.tcpPart, { fontSize: size * (wide ? 0.72 : stacked ? 0.66 : 0.6) }, !wide && !stacked && styles.tcpThird]} numberOfLines={1}>
               <Text style={styles.tcpName}>{`${t(p.key)} `}</Text>
               {p.value}
             </Text>
@@ -439,29 +445,31 @@ export function ArmSetupPanel({
       </View>
     );
   const saveButton = <TextButton text={t('armSave')} size={size} height={Math.max(36, size * 2.4)} onPress={savePose} dim={!powered} busy={saving} />;
-  // a fixed area that scrolls by itself: more poses never move the rest
-  const posesList = (
-    <ScrollView style={styles.grow} contentContainerStyle={{ gap: size * 0.8, paddingBottom: 4 }} nestedScrollEnabled>
-      {!wide && <View style={styles.row}>{saveButton}</View>}
+  const posesBody = (
+    <>
       {poses === null && <ActivityIndicator size="small" color={mono.soft} />}
       {poses?.length === 0 && <Text style={[styles.soft, { fontSize: size * 0.85 }]}>{t('armNoPoses')}</Text>}
       {poseGroup('armPosesSaved', groups.saved, true)}
       {poseGroup('armPosesBuiltIn', groups.builtIn, false)}
+    </>
+  );
+  // a fixed area that scrolls by itself: more poses never move the rest
+  const posesList = (
+    <ScrollView style={styles.grow} contentContainerStyle={{ gap: size * 0.8, paddingBottom: 4 }} nestedScrollEnabled>
+      {!wide && <View style={styles.row}>{saveButton}</View>}
+      {posesBody}
     </ScrollView>
   );
 
   // ---------- gripper ----------
-  const gripperButtons = (h: number, column: boolean) =>
-    gripBusy ? (
-      <View style={[styles.grow, { minHeight: h, justifyContent: 'center' }]}>
-        <ActivityIndicator size="small" color={mono.text} />
-      </View>
-    ) : (
-      <View style={[column ? null : styles.row, { gap: size * 0.5 }]}>
-        <TextButton text={t('gripperOpen')} size={size} height={h} onPress={() => grip(true)} dim={!powered} grow={!column} />
-        <TextButton text={t('gripperClose')} size={size} height={h} onPress={() => grip(false)} dim={!powered} grow={!column} />
-      </View>
-    );
+  // both stay in place while the gripper moves, dimmed (owner, 2026-12-09: they were replaced by a spinner and came
+  // back afterwards); a tap during the stroke does nothing (grip)
+  const gripperButtons = (h: number, column: boolean) => (
+    <View style={[column ? null : styles.row, { gap: size * 0.5 }]} accessibilityState={{ busy: gripBusy }}>
+      <TextButton text={t('gripperOpen')} size={size} height={h} onPress={() => grip(true)} dim={!powered || gripBusy} grow={!column} />
+      <TextButton text={t('gripperClose')} size={size} height={h} onPress={() => grip(false)} dim={!powered || gripBusy} grow={!column} />
+    </View>
+  );
   const gripperState = gripper && <Text style={[styles.value, { fontSize: size * 0.85 }]}>{t(GRIPPER_TEXT[gripper])}</Text>;
 
   // ---------- the hand pad ----------
@@ -560,6 +568,60 @@ export function ArmSetupPanel({
             </View>
           </View>
         </View>
+      </View>
+    );
+  }
+
+  // ---------- a tablet too narrow for the wide layout: one column (owner, 2026-12-09) ----------
+  // the 3D arm stays on top; under it, in one list that scrolls: the joints, the hand's moves with a small Open and
+  // Close under them, the speed, the poses
+  if (stacked) {
+    const inside = width - 2 * size * 0.8;
+    const s6 = arcSize(inside, 200, 6);
+    const d6 = Math.floor(Math.min(inside / 1.42, 170));
+    const small = Math.max(36, Math.round(size * 2.3));
+    return (
+      <View style={[styles.grow, { gap }]} onLayout={(e) => setPanelHeight(e.nativeEvent.layout.height)}>
+        <View style={{ height: Math.max(150, Math.round(panelHeight * 0.45)) }}>{sim}</View>
+        <ScrollView style={styles.grow} contentContainerStyle={{ gap, paddingBottom: 6 }} showsVerticalScrollIndicator={false}>
+          <View style={[styles.card, { padding: size * 0.8, gap: size * 0.5 }]}>
+            <Text style={[styles.section, { fontSize: size * 0.72 }]}>{t('driveJoints')}</Text>
+            <View style={[styles.row, styles.between]}>{ARM_AXES.map((_, i) => arc(i, s6))}</View>
+          </View>
+          <View style={[styles.card, { padding: size * 0.8, gap: size * 0.7 }]}>
+            <Text style={[styles.section, { fontSize: size * 0.72 }]}>{t('armSpaceAdjust')}</Text>
+            <View style={styles.centre}>{pad(d6)}</View>
+            <View style={[styles.divider, styles.row, styles.between, { paddingTop: size * 0.7, gap: size * 0.6 }]}>
+              <View style={[styles.row, { gap: size * 0.6 }]}>
+                <Text style={[styles.section, { fontSize: size * 0.72 }]}>{t('gripper')}</Text>
+                {gripperState}
+              </View>
+              <View style={{ width: size * 13 }}>{gripperButtons(small, false)}</View>
+            </View>
+          </View>
+          <View style={[styles.card, { padding: size * 0.8 }]}>
+            {speedReady ? (
+              <TickSlider
+                value={speedReady.percent}
+                range={speedReady}
+                text={size}
+                label={t('driveSpeed')}
+                onChange={armSpeed.change}
+                onRelease={armSpeed.release}
+                onStep={armSpeed.step}
+              />
+            ) : (
+              legacyButton({ height: touch, flexDirection: 'row' })
+            )}
+          </View>
+          <View style={[styles.card, { padding: size * 0.8, gap: size * 0.7 }]}>
+            <View style={[styles.row, styles.between]}>
+              <Text style={[styles.section, { fontSize: size * 0.72 }]}>{t('armSetupPoses')}</Text>
+              {saveButton}
+            </View>
+            {posesBody}
+          </View>
+        </ScrollView>
       </View>
     );
   }
@@ -755,6 +817,8 @@ const styles = StyleSheet.create({
   },
   tcpPart: { fontFamily: fonts.monoBold, color: mono.text },
   tcpThird: { width: '33%' },
+  // one line under the wide 3D view of the one-column layout (owner, 2026-12-09): the picture gets the height
+  tcpLine: { flexWrap: 'nowrap', minHeight: 0 },
   tcpName: { fontFamily: fonts.mono, color: mono.soft },
   subLabel: { fontFamily: fonts.mono, color: mono.dim, letterSpacing: 1.5, textTransform: 'uppercase' },
   pressed: { opacity: 0.6 },
