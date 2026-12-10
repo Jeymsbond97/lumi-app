@@ -283,11 +283,41 @@ export interface SortProgress {
   colour: Colour | null;
 }
 
+/** How FLOWER picks the rose: vision and planned motion (the default), or the learned policy (Thor rl/flower). */
+export type FlowerMethod = 'planned' | 'rl';
+const FLOWER_METHODS: FlowerMethod[] = ['planned', 'rl'];
+/** What the Flower tile's GO sends; its dialog has a second button for the other one. */
+export const FLOWER_METHOD_DEFAULT: FlowerMethod = 'planned';
+
+export type FlowerPhase =
+  | 'looking'
+  | 'picking'
+  | 'turning'
+  | 'offering'
+  | 'waiting_thanks'
+  | 'releasing'
+  | 'repicking'
+  | 'no_rose'
+  | 'no_person';
+const FLOWER_PHASES: FlowerPhase[] = ['looking', 'picking', 'turning', 'offering', 'waiting_thanks', 'releasing', 'repicking', 'no_rose', 'no_person'];
+
+/** How far FLOWER is (the robot's manipulation/flower.py state): it picks the rose and offers it until STOP. */
+export interface FlowerProgress {
+  /** null: a phase the app does not know (yet). */
+  phase: FlowerPhase | null;
+  given: number;
+  picks: number;
+  drops: number;
+  method: FlowerMethod | null;
+  stopped: boolean;
+}
+
 export interface SkillState {
   status: SkillStatus;
   skill: string | null;
   reason: string | null;
   sort: SortProgress | null;
+  flower: FlowerProgress | null;
 }
 
 const count = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : 0);
@@ -305,8 +335,21 @@ function toSortProgress(raw: unknown): SortProgress | null {
   };
 }
 
+function toFlowerProgress(raw: unknown): FlowerProgress | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const o = raw as { phase?: unknown; given?: unknown; picks?: unknown; drops?: unknown; method?: unknown; stopped?: unknown };
+  return {
+    phase: FLOWER_PHASES.find((p) => p === o.phase) ?? null,
+    given: count(o.given),
+    picks: count(o.picks),
+    drops: count(o.drops),
+    method: FLOWER_METHODS.find((m) => m === o.method) ?? null,
+    stopped: o.stopped === true,
+  };
+}
+
 export function toSkillState(raw: unknown): SkillState | null {
-  const o = (raw ?? {}) as { status?: unknown; skill?: unknown; reason?: unknown; sort?: unknown };
+  const o = (raw ?? {}) as { status?: unknown; skill?: unknown; reason?: unknown; sort?: unknown; flower?: unknown };
   const status = SKILL_STATUSES.find((s) => s === o.status);
   if (!status) return null;
   return {
@@ -314,6 +357,7 @@ export function toSkillState(raw: unknown): SkillState | null {
     skill: typeof o.skill === 'string' ? o.skill : null,
     reason: typeof o.reason === 'string' && o.reason.trim() ? o.reason.trim() : null,
     sort: o.skill === 'sort' ? toSortProgress(o.sort) : null,
+    flower: o.skill === 'flower' ? toFlowerProgress(o.flower) : null,
   };
 }
 
@@ -328,6 +372,27 @@ export function sortLine(status: SkillStatus, s: SortProgress | null): { key: Te
     return { key: 'cmdSortLooking', done: s.done, colour: null };
   }
   if (status === 'done' && s.stopped) return { key: 'cmdSortStopped', done: s.done, colour: null };
+  return null;
+}
+
+const FLOWER_TEXT: Record<FlowerPhase, TextKey> = {
+  looking: 'cmdFlowerLooking',
+  picking: 'cmdFlowerPicking',
+  turning: 'cmdFlowerTurning',
+  offering: 'cmdFlowerOffering',
+  waiting_thanks: 'cmdFlowerWaiting',
+  releasing: 'cmdFlowerReleasing',
+  repicking: 'cmdFlowerRepicking',
+  no_rose: 'cmdFlowerNoRose',
+  no_person: 'cmdFlowerNoPerson',
+};
+
+/** The status line's words for FLOWER: which text and how many roses were given, or null for the usual skill words
+ *  (a refusal or a fault keeps its reason; a phase the app does not know says Working). */
+export function flowerLine(status: SkillStatus, f: FlowerProgress | null): { key: TextKey; given: number } | null {
+  if (!f) return null;
+  if (status === 'running') return f.phase ? { key: FLOWER_TEXT[f.phase], given: f.given } : null;
+  if (status === 'done' && f.stopped) return { key: 'cmdFlowerStopped', given: f.given };
   return null;
 }
 
@@ -360,6 +425,9 @@ export const asideRequest = (t: Thing): Request => ({ path: '/skills/move', body
 /** Sort the balls on the plate into the boxes of their colour (a skill: /skills/state shows how it goes; robot side in
  *  docs/sorting of the robot repository, docs/SORTING.md here). */
 export const sortRequest: Request = { path: '/skills/sort', body: {} };
+/** Pick the rose from the table and offer it to the nearest person, again and again until STOP (a skill like SORT;
+ *  robot side in manipulation/flower.py). */
+export const flowerRequest = (method: FlowerMethod = FLOWER_METHOD_DEFAULT): Request => ({ path: '/skills/flower', body: { method } });
 export const placeRequest: Request = { path: '/tasks/place', body: { on: null } };
 export const giveRequest: Request = { path: '/tasks/give' };
 export const releaseRequest: Request = { path: '/tasks/release' };

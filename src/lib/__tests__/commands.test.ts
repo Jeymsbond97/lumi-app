@@ -23,6 +23,9 @@ import {
   toOutcome,
   toParsed,
   sortLine,
+  flowerLine,
+  flowerRequest,
+  FLOWER_METHOD_DEFAULT,
   toSkillState,
   toSongs,
   turnRequest,
@@ -121,8 +124,9 @@ describe('readings', () => {
       skill: 'move',
       reason: 'no cup seen',
       sort: null,
+      flower: null,
     });
-    expect(toSkillState({ status: 'idle', log: [] })).toEqual({ status: 'idle', skill: null, reason: null, sort: null });
+    expect(toSkillState({ status: 'idle', log: [] })).toEqual({ status: 'idle', skill: null, reason: null, sort: null, flower: null });
     expect(toSkillState({ status: 'new' })).toBeNull();
   });
 
@@ -155,6 +159,51 @@ describe('readings', () => {
     expect(sortLine('running', null)).toBeNull();
     expect(reasonKey('I missed 3 balls in a row, so I stopped.')).toBe('cmdSortMisses');
     expect(reasonKey("The boxes aren't set up.")).toBe('cmdSortNoLayout');
+  });
+
+  it('reads how far FLOWER is, which runs until STOP', () => {
+    const s = toSkillState({
+      status: 'running',
+      skill: 'flower',
+      reason: '',
+      flower: { phase: 'waiting_thanks', given: 2, picks: 3, drops: 1, method: 'rl', stopped: false },
+    });
+    expect(s?.flower).toEqual({ phase: 'waiting_thanks', given: 2, picks: 3, drops: 1, method: 'rl', stopped: false });
+    expect(s?.sort).toBeNull();
+    expect(toSkillState({ status: 'running', skill: 'flower', flower: { phase: 'dancing', given: -2, method: 'magic' } })?.flower).toEqual({
+      phase: null,
+      given: 0,
+      picks: 0,
+      drops: 0,
+      method: null,
+      stopped: false,
+    });
+    // another skill's state carries no flower progress
+    expect(toSkillState({ status: 'running', skill: 'sort', flower: { given: 3 } })?.flower).toBeNull();
+  });
+
+  it('words FLOWER by what it is doing', () => {
+    const f = { phase: 'looking' as const, given: 1, picks: 1, drops: 0, method: 'planned' as const, stopped: false };
+    expect(flowerLine('running', f)).toEqual({ key: 'cmdFlowerLooking', given: 1 });
+    expect(flowerLine('running', { ...f, phase: 'picking' })).toEqual({ key: 'cmdFlowerPicking', given: 1 });
+    expect(flowerLine('running', { ...f, phase: 'turning' })).toEqual({ key: 'cmdFlowerTurning', given: 1 });
+    expect(flowerLine('running', { ...f, phase: 'offering' })).toEqual({ key: 'cmdFlowerOffering', given: 1 });
+    expect(flowerLine('running', { ...f, phase: 'waiting_thanks' })).toEqual({ key: 'cmdFlowerWaiting', given: 1 });
+    expect(flowerLine('running', { ...f, phase: 'releasing' })).toEqual({ key: 'cmdFlowerReleasing', given: 1 });
+    expect(flowerLine('running', { ...f, phase: 'repicking' })).toEqual({ key: 'cmdFlowerRepicking', given: 1 });
+    expect(flowerLine('running', { ...f, phase: 'no_rose' })).toEqual({ key: 'cmdFlowerNoRose', given: 1 });
+    expect(flowerLine('running', { ...f, phase: 'no_person' })).toEqual({ key: 'cmdFlowerNoPerson', given: 1 });
+    expect(flowerLine('done', { ...f, stopped: true, given: 5 })).toEqual({ key: 'cmdFlowerStopped', given: 5 });
+    // an unknown phase says Working; a refusal or a fault keeps its reason
+    expect(flowerLine('running', { ...f, phase: null })).toBeNull();
+    expect(flowerLine('failed', f)).toBeNull();
+    expect(flowerLine('running', null)).toBeNull();
+  });
+
+  it('asks for FLOWER with the planned method unless told otherwise', () => {
+    expect(FLOWER_METHOD_DEFAULT).toBe('planned');
+    expect(flowerRequest()).toEqual({ path: '/skills/flower', body: { method: 'planned' } });
+    expect(flowerRequest('rl')).toEqual({ path: '/skills/flower', body: { method: 'rl' } });
   });
 });
 

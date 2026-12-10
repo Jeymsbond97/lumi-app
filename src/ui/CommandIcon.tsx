@@ -8,6 +8,7 @@ export type CommandIconName =
   | 'receive'
   | 'aside'
   | 'sort'
+  | 'flower'
   | 'wave'
   | 'come'
   | 'follow'
@@ -58,6 +59,13 @@ export function CommandIcon({ name, size, color }: { name: CommandIconName; size
           <Circle cx={7} cy={5} r={2.2} {...p} />
           <Circle cx={17} cy={5} r={2.2} {...p} />
           <Path d="M7 9v3.5M17 9v3.5M3 14.5V20h8v-5.5M13 14.5V20h8v-5.5" {...p} />
+        </>
+      )}
+      {name === 'flower' && (
+        <>
+          <Path d="M7.5 4.5l2.2 1.6L12 3.5l2.3 2.6 2.2-1.6V8a4.5 4.5 0 0 1-9 0z" {...p} />
+          <Path d="M10.2 8.4a2 2 0 0 0 3.6 0" {...p} />
+          <Path d="M12 12.5v9M12 18c-.8-2.2-2.8-3.2-5-2.8.6 2.1 2.6 3.3 5 2.8z" {...p} />
         </>
       )}
       {name === 'wave' && (

@@ -20,6 +20,8 @@ import {
   DOCK_MARKER,
   fetchRequest,
   fill,
+  flowerLine,
+  flowerRequest,
   followRequest,
   giveRequest,
   goRequest,
@@ -136,8 +138,8 @@ const TASK_TILES: { cmd: TaskCommand; icon: CommandIconName; label: TextKey }[] 
   { cmd: 'stop', icon: 'stop', label: 'stopTask' },
 ];
 
-/** ARM & OBJECTS' last row, centred under the middle columns: Ask, Say and Sort (owner, 2026-11-25). */
-const LAST_ROW: TextKey[] = ['cmdAsk', 'cmdSay', 'cmdSort'];
+/** ARM & OBJECTS' last row, in the middle: Ask, Say, Flower and Sort (owner, 2026-11-25; Flower 2026-12-10). */
+const LAST_ROW: TextKey[] = ['cmdAsk', 'cmdSay', 'cmdFlower', 'cmdSort'];
 const EXAMPLES: TextKey[] = ['cmdEx1', 'cmdEx2', 'cmdEx3', 'cmdEx4'];
 const TURNS: { id: TurnWay; label: TextKey; ask: TextKey }[] = [
   { id: 'left', label: 'cmdTurnLeft', ask: 'cmdAskTurnLeft' },
@@ -599,6 +601,21 @@ export default function CommandsScreen() {
       { icon: 'ask', label: 'cmdAsk', hint: 'cmdAskHint', onPress: () => setText('ask') },
       { icon: 'say', label: 'cmdSay', hint: 'cmdSayHint', onPress: () => setText('say') },
       {
+        icon: 'flower',
+        label: 'cmdFlower',
+        hint: 'cmdFlowerHint',
+        needs: ['arm', 'empty'],
+        // GO runs the default method (planned); the second button runs the learned policy (Thor rl/flower)
+        onPress: () =>
+          setConfirm({
+            title: t('cmdAskFlower'),
+            choices: [
+              { text: t('cmdGo'), onPress: () => fire({ label: 'cmdFlower', req: flowerRequest(), skill: true }) },
+              { text: t('cmdFlowerRl'), onPress: () => fire({ label: 'cmdFlower', req: flowerRequest('rl'), skill: true }) },
+            ],
+          }),
+      },
+      {
         icon: 'sort',
         label: 'cmdSort',
         hint: 'cmdSortHint',
@@ -648,10 +665,11 @@ export default function CommandsScreen() {
   const fit = (n: number) => Math.floor((inner - gap * (n - 1)) / n) - 1;
   const tileW = fit(cols);
   const taskW = fit(TASK_TILES.length);
-  // the last row in the middle, as wide together as the three middle tiles above (owner, 2026-11-24): two tiles a
-  // little wider than the others, three exactly as wide
-  const lastSpan = Math.max(2, cols - 2);
-  const lastW = Math.floor((lastSpan * tileW + (lastSpan - LAST_ROW.length) * gap) / LAST_ROW.length);
+  // the last row in the middle (owner, 2026-11-24): its four tiles as wide as the tiles above, centred under four of
+  // five columns (or the whole row of four); fewer columns: two by two
+  const lastPerRow = cols >= LAST_ROW.length ? LAST_ROW.length : 2;
+  const lastSpan = Math.max(lastPerRow, cols - 1);
+  const lastW = Math.floor((lastSpan * tileW + (lastSpan - lastPerRow) * gap) / lastPerRow);
 
   const statusLine = (): { dot: string; head: string; words: string } => {
     if (group === 'armSetup' && power.note) return { dot: mono.yellow, head: t('cmdGroupArmSetup'), words: t(power.note) };
@@ -670,9 +688,13 @@ export default function CommandsScreen() {
       const bad = skill.status === 'refused' || skill.status === 'stopped' || skill.status === 'failed';
       // SORT runs until STOP: how many are sorted, the ball in the hand, or waiting for balls
       const sorting = sortLine(skill.status, skill.sort);
+      // FLOWER too: what it does with the rose and how many it gave
+      const giving = flowerLine(skill.status, skill.flower);
       const words = sorting
         ? fill(t(sorting.key), { done: sorting.done, colour: sorting.colour ? t(sorting.colour) : '' })
-        : bad && skill.reason
+        : giving
+          ? fill(t(giving.key), { given: giving.given })
+          : bad && skill.reason
           ? said(skill.reason)
           : t(SKILL_TEXT[skill.status]);
       return { dot: skill.status === 'running' ? mono.blue : bad ? mono.yellow : mono.green, head, words };
@@ -877,7 +899,7 @@ const styles = StyleSheet.create({
   answer: { fontFamily: fonts.mono, color: mono.text, paddingHorizontal: 4 },
   tilesScroll: { flex: 1 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', paddingBottom: 8 },
-  pairRow: { flexDirection: 'row', justifyContent: 'center' },
+  pairRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
   tile: {
     borderRadius: 16,
     borderWidth: 1,
