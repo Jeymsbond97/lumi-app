@@ -8,7 +8,8 @@ import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 import { useI18n } from '../lib/i18n';
 import { clamp, fonts, mono } from './theme';
 
-export type ConfirmChoice = { text: string; destructive?: boolean; onPress: () => void };
+/** `muted`: a grey button for the less usual choice, so it never looks like the main one. */
+export type ConfirmChoice = { text: string; destructive?: boolean; muted?: boolean; onPress: () => void };
 export type ConfirmRequest = { title: string; choices: ConfirmChoice[] };
 
 export function ConfirmDialog({ request, onClose }: { request: ConfirmRequest | null; onClose: () => void }) {
@@ -44,6 +45,7 @@ export function ConfirmDialog({ request, onClose }: { request: ConfirmRequest | 
                 text={c.text}
                 size={size}
                 destructive={c.destructive}
+                muted={c.muted}
                 onPress={() => {
                   onClose();
                   c.onPress();

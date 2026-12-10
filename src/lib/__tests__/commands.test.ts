@@ -184,16 +184,19 @@ describe('readings', () => {
 
   it('words FLOWER by what it is doing', () => {
     const f = { phase: 'looking' as const, given: 1, picks: 1, drops: 0, method: 'planned' as const, stopped: false };
-    expect(flowerLine('running', f)).toEqual({ key: 'cmdFlowerLooking', given: 1 });
-    expect(flowerLine('running', { ...f, phase: 'picking' })).toEqual({ key: 'cmdFlowerPicking', given: 1 });
-    expect(flowerLine('running', { ...f, phase: 'turning' })).toEqual({ key: 'cmdFlowerTurning', given: 1 });
-    expect(flowerLine('running', { ...f, phase: 'offering' })).toEqual({ key: 'cmdFlowerOffering', given: 1 });
-    expect(flowerLine('running', { ...f, phase: 'waiting_thanks' })).toEqual({ key: 'cmdFlowerWaiting', given: 1 });
-    expect(flowerLine('running', { ...f, phase: 'releasing' })).toEqual({ key: 'cmdFlowerReleasing', given: 1 });
-    expect(flowerLine('running', { ...f, phase: 'repicking' })).toEqual({ key: 'cmdFlowerRepicking', given: 1 });
-    expect(flowerLine('running', { ...f, phase: 'no_rose' })).toEqual({ key: 'cmdFlowerNoRose', given: 1 });
-    expect(flowerLine('running', { ...f, phase: 'no_person' })).toEqual({ key: 'cmdFlowerNoPerson', given: 1 });
-    expect(flowerLine('done', { ...f, stopped: true, given: 5 })).toEqual({ key: 'cmdFlowerStopped', given: 5 });
+    expect(flowerLine('running', f)).toEqual({ key: 'cmdFlowerLooking', given: 1, rl: false });
+    expect(flowerLine('running', { ...f, method: 'rl' })).toEqual({ key: 'cmdFlowerLooking', given: 1, rl: true });
+    expect(flowerLine('running', { ...f, phase: 'picking' })).toEqual({ key: 'cmdFlowerPicking', given: 1, rl: false });
+    expect(flowerLine('running', { ...f, phase: 'turning' })).toEqual({ key: 'cmdFlowerTurning', given: 1, rl: false });
+    expect(flowerLine('running', { ...f, phase: 'offering' })).toEqual({ key: 'cmdFlowerOffering', given: 1, rl: false });
+    expect(flowerLine('running', { ...f, phase: 'waiting_thanks' })).toEqual({ key: 'cmdFlowerWaiting', given: 1, rl: false });
+    expect(flowerLine('running', { ...f, phase: 'releasing' })).toEqual({ key: 'cmdFlowerReleasing', given: 1, rl: false });
+    expect(flowerLine('running', { ...f, phase: 'repicking' })).toEqual({ key: 'cmdFlowerRepicking', given: 1, rl: false });
+    expect(flowerLine('running', { ...f, phase: 'no_rose' })).toEqual({ key: 'cmdFlowerNoRose', given: 1, rl: false });
+    expect(flowerLine('running', { ...f, phase: 'no_person' })).toEqual({ key: 'cmdFlowerNoPerson', given: 1, rl: false });
+    expect(flowerLine('done', { ...f, stopped: true, given: 5 })).toEqual({ key: 'cmdFlowerStopped', given: 5, rl: false });
+    // done without STOP: the usual Done
+    expect(flowerLine('done', f)).toBeNull();
     // an unknown phase says Working; a refusal or a fault keeps its reason
     expect(flowerLine('running', { ...f, phase: null })).toBeNull();
     expect(flowerLine('failed', f)).toBeNull();

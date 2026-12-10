@@ -387,12 +387,14 @@ const FLOWER_TEXT: Record<FlowerPhase, TextKey> = {
   no_person: 'cmdFlowerNoPerson',
 };
 
-/** The status line's words for FLOWER: which text and how many roses were given, or null for the usual skill words
- *  (a refusal or a fault keeps its reason; a phase the app does not know says Working). */
-export function flowerLine(status: SkillStatus, f: FlowerProgress | null): { key: TextKey; given: number } | null {
+/** The status line's words for FLOWER: which text, how many roses were given and whether the learned policy runs
+ *  it (`rl`, said on the line), or null for the usual skill words (a refusal or a fault keeps its reason; a phase the
+ *  app does not know says Working). */
+export function flowerLine(status: SkillStatus, f: FlowerProgress | null): { key: TextKey; given: number; rl: boolean } | null {
   if (!f) return null;
-  if (status === 'running') return f.phase ? { key: FLOWER_TEXT[f.phase], given: f.given } : null;
-  if (status === 'done' && f.stopped) return { key: 'cmdFlowerStopped', given: f.given };
+  const rl = f.method === 'rl';
+  if (status === 'running') return f.phase ? { key: FLOWER_TEXT[f.phase], given: f.given, rl } : null;
+  if (status === 'done' && f.stopped) return { key: 'cmdFlowerStopped', given: f.given, rl };
   return null;
 }
 

@@ -528,7 +528,7 @@ export default function CommandsScreen() {
 
   const TILES: Record<Exclude<Group, 'armSetup'>, Tile[]> = {
     // the main commands, most used first: Go charge, Wave, Sing, Follow me, Go to; then Look, Turn, Come, Pick up,
-    // Fetch; Take, Give, Put it down, Move object, Carry; Ask and Say last, a row of their own in the middle
+    // Fetch; Take, Give, Put it down, Move object, Carry; Ask, Say, Flower and Sort last, a row of their own in the middle
     // (owner, 2026-11-23 and 2026-11-24; Drive is gone: the joystick drives);
     // with all of MOVING and TALKING (those groups are gone); Volume is the edge button (ui/VolumeButton)
     arm: [
@@ -605,13 +605,14 @@ export default function CommandsScreen() {
         label: 'cmdFlower',
         hint: 'cmdFlowerHint',
         needs: ['arm', 'empty'],
-        // GO runs the default method (planned); the second button runs the learned policy (Thor rl/flower)
+        // GO, in its usual rightmost place, runs the default method (planned); the grey button left of it runs the
+        // learned policy (Thor rl/flower)
         onPress: () =>
           setConfirm({
             title: t('cmdAskFlower'),
             choices: [
+              { text: t('cmdFlowerRl'), muted: true, onPress: () => fire({ label: 'cmdFlower', req: flowerRequest('rl'), skill: true }) },
               { text: t('cmdGo'), onPress: () => fire({ label: 'cmdFlower', req: flowerRequest(), skill: true }) },
-              { text: t('cmdFlowerRl'), onPress: () => fire({ label: 'cmdFlower', req: flowerRequest('rl'), skill: true }) },
             ],
           }),
       },
@@ -665,11 +666,10 @@ export default function CommandsScreen() {
   const fit = (n: number) => Math.floor((inner - gap * (n - 1)) / n) - 1;
   const tileW = fit(cols);
   const taskW = fit(TASK_TILES.length);
-  // the last row in the middle (owner, 2026-11-24): its four tiles as wide as the tiles above, centred under four of
-  // five columns (or the whole row of four); fewer columns: two by two
+  // the last row in the middle (owner, 2026-11-24): its four tiles as wide as the tiles above, in one row when four
+  // columns fit, else two by two
   const lastPerRow = cols >= LAST_ROW.length ? LAST_ROW.length : 2;
-  const lastSpan = Math.max(lastPerRow, cols - 1);
-  const lastW = Math.floor((lastSpan * tileW + (lastSpan - lastPerRow) * gap) / lastPerRow);
+  const lastRowW = lastPerRow * tileW + (lastPerRow - 1) * gap;
 
   const statusLine = (): { dot: string; head: string; words: string } => {
     if (group === 'armSetup' && power.note) return { dot: mono.yellow, head: t('cmdGroupArmSetup'), words: t(power.note) };
@@ -693,7 +693,9 @@ export default function CommandsScreen() {
       const words = sorting
         ? fill(t(sorting.key), { done: sorting.done, colour: sorting.colour ? t(sorting.colour) : '' })
         : giving
-          ? fill(t(giving.key), { given: giving.given })
+          ? giving.rl
+            ? fill(t('cmdFlowerWithRl'), { words: fill(t(giving.key), { given: giving.given }) })
+            : fill(t(giving.key), { given: giving.given })
           : bad && skill.reason
           ? said(skill.reason)
           : t(SKILL_TEXT[skill.status]);
@@ -812,8 +814,10 @@ export default function CommandsScreen() {
             )}
             {TILES[group].filter((tile) => !LAST_ROW.includes(tile.label)).map((tile) => renderTile(tile))}
             {group === 'arm' && (
-              <View style={[styles.pairRow, { width: inner, gap }]}>
-                {TILES.arm.filter((tile) => LAST_ROW.includes(tile.label)).map((tile) => renderTile(tile, lastW))}
+              <View style={[styles.pairRow, { width: inner }]}>
+                <View style={[styles.pairRowIn, { width: lastRowW, gap }]}>
+                  {TILES.arm.filter((tile) => LAST_ROW.includes(tile.label)).map((tile) => renderTile(tile, tileW))}
+                </View>
               </View>
             )}
           </ScrollView>
@@ -899,7 +903,8 @@ const styles = StyleSheet.create({
   answer: { fontFamily: fonts.mono, color: mono.text, paddingHorizontal: 4 },
   tilesScroll: { flex: 1 },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', paddingBottom: 8 },
-  pairRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center' },
+  pairRow: { flexDirection: 'row', justifyContent: 'center' },
+  pairRowIn: { flexDirection: 'row', flexWrap: 'wrap' },
   tile: {
     borderRadius: 16,
     borderWidth: 1,
