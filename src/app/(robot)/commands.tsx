@@ -611,8 +611,8 @@ export default function CommandsScreen() {
           setConfirm({
             title: t('cmdAskFlower'),
             choices: [
-              { text: t('cmdFlowerRl'), muted: true, onPress: () => fire({ label: 'cmdFlower', req: flowerRequest('rl'), skill: true }) },
-              { text: t('cmdGo'), onPress: () => fire({ label: 'cmdFlower', req: flowerRequest(), skill: true }) },
+              { text: t('cmdFlowerRl'), muted: true, onPress: () => fire({ label: 'cmdFlower', req: flowerRequest(lang, 'rl'), skill: true }) },
+              { text: t('cmdGo'), onPress: () => fire({ label: 'cmdFlower', req: flowerRequest(lang), skill: true }) },
             ],
           }),
       },

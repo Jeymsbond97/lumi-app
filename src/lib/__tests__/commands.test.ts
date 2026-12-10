@@ -203,10 +203,32 @@ describe('readings', () => {
     expect(flowerLine('running', null)).toBeNull();
   });
 
+  it("knows FLOWER's fixed reasons (Thor manipulation/flower.py)", () => {
+    const said: [string, string][] = [
+      ["I haven't learned where the table is yet.", 'cmdFlowerNoTable'],
+      ["My wrist camera isn't calibrated.", 'cmdFlowerNoCalib'],
+      ["I can't check my arm right now, so I won't move it.", 'armCantCheck'],
+      ["The learned flower policy isn't there yet.", 'cmdFlowerNoPolicy'],
+      ['The learned flower policy found no grasp.', 'cmdFlowerNoGrasp'],
+      ['Unknown flower method.', 'cmdFlowerBadMethod'],
+      ['The gripper does not answer.', 'cmdFlowerGripper'],
+      ["I can't turn my waist back to the front safely.", 'cmdFlowerWaist'],
+      ['The arm controller is not answering.', 'cmdFlowerController'],
+      ["I can't tell whether I'm holding the rose, so I stopped.", 'cmdFlowerHoldUnknown'],
+      ["I can't move my arm there safely.", 'armBlocked'],
+      ["That would bring my hand too close to my head, so I won't move my arm.", 'armNearHead'],
+      ["My arm is in a position I don't know, so I won't move it. Please bring it near its look pose by hand.", 'armUnknownPose'],
+      ['Please enable my arm first.', 'cmdNeedArm'],
+    ];
+    for (const [reason, key] of said) expect(reasonKey(reason)).toBe(key);
+    // a motion fault is shown as the robot says it
+    expect(reasonKey('the controller stopped the arm (protective / emergency stop)')).toBeNull();
+  });
+
   it('asks for FLOWER with the planned method unless told otherwise', () => {
     expect(FLOWER_METHOD_DEFAULT).toBe('planned');
-    expect(flowerRequest()).toEqual({ path: '/skills/flower', body: { method: 'planned' } });
-    expect(flowerRequest('rl')).toEqual({ path: '/skills/flower', body: { method: 'rl' } });
+    expect(flowerRequest('en')).toEqual({ path: '/skills/flower', body: { method: 'planned', lang: 'en' } });
+    expect(flowerRequest('ko', 'rl')).toEqual({ path: '/skills/flower', body: { method: 'rl', lang: 'ko' } });
   });
 });
 

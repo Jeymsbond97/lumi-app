@@ -66,16 +66,27 @@ const KNOWN_REASONS: [RegExp, TextKey][] = [
   [/switch on patrol for that/i, 'cmdNeedPatrol'],
   [/busy with a task/i, 'busy'],
   [/owns the robot/i, 'cmdAssistantOwns'],
-  [/arm not ready/i, 'cmdNeedArm'],
+  [/arm not ready|enable my arm first/i, 'cmdNeedArm'],
   [/hand is empty|not holding anything/i, 'cmdNeedHolding'],
   // Thor manipulation/arm_route.py RouteError texts (English only on the wire)
   [/too close to my head/i, 'armNearHead'],
   [/position I don't know/i, 'armUnknownPose'],
   [/can't move my arm there safely/i, 'armBlocked'],
+  [/can't check my arm right now/i, 'armCantCheck'],
   // Thor manipulation/sort.py
   [/boxes aren't set up/i, 'cmdSortNoLayout'],
   [/learned how to hold a ball/i, 'cmdSortNoTeach'],
   [/balls in a row/i, 'cmdSortMisses'],
+  // Thor manipulation/flower.py REASONS
+  [/learned where the table is/i, 'cmdFlowerNoTable'],
+  [/wrist camera isn't calibrated/i, 'cmdFlowerNoCalib'],
+  [/flower policy isn't there/i, 'cmdFlowerNoPolicy'],
+  [/flower policy found no grasp/i, 'cmdFlowerNoGrasp'],
+  [/unknown flower method/i, 'cmdFlowerBadMethod'],
+  [/gripper does not answer/i, 'cmdFlowerGripper'],
+  [/turn my waist back to the front/i, 'cmdFlowerWaist'],
+  [/arm controller is not answering/i, 'cmdFlowerController'],
+  [/whether I'm holding the rose/i, 'cmdFlowerHoldUnknown'],
 ];
 
 export function reasonKey(reason: string | null): TextKey | null {
@@ -429,7 +440,10 @@ export const asideRequest = (t: Thing): Request => ({ path: '/skills/move', body
 export const sortRequest: Request = { path: '/skills/sort', body: {} };
 /** Pick the rose from the table and offer it to the nearest person, again and again until STOP (a skill like SORT;
  *  robot side in manipulation/flower.py). */
-export const flowerRequest = (method: FlowerMethod = FLOWER_METHOD_DEFAULT): Request => ({ path: '/skills/flower', body: { method } });
+export const flowerRequest = (lang: Lang, method: FlowerMethod = FLOWER_METHOD_DEFAULT): Request => ({
+  path: '/skills/flower',
+  body: { method, lang },
+});
 export const placeRequest: Request = { path: '/tasks/place', body: { on: null } };
 export const giveRequest: Request = { path: '/tasks/give' };
 export const releaseRequest: Request = { path: '/tasks/release' };
