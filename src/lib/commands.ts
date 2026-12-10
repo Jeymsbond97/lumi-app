@@ -87,6 +87,11 @@ const KNOWN_REASONS: [RegExp, TextKey][] = [
   [/turn my waist back to the front/i, 'cmdFlowerWaist'],
   [/arm controller is not answering/i, 'cmdFlowerController'],
   [/whether I'm holding the rose/i, 'cmdFlowerHoldUnknown'],
+  [/arm to its home pose first/i, 'cmdFlowerNeedHome'],
+  [/missed the rose three times/i, 'cmdFlowerMisses'],
+  [/teach me the table again/i, 'cmdFlowerTeachTable'],
+  [/run the hover check first/i, 'cmdFlowerNeedHover'],
+  [/put the rose back safely/i, 'cmdFlowerCantPutBack'],
 ];
 
 export function reasonKey(reason: string | null): TextKey | null {
@@ -307,10 +312,11 @@ export type FlowerPhase =
   | 'offering'
   | 'waiting_thanks'
   | 'releasing'
+  | 'putting_back'
   | 'repicking'
   | 'no_rose'
   | 'no_person';
-const FLOWER_PHASES: FlowerPhase[] = ['looking', 'picking', 'turning', 'offering', 'waiting_thanks', 'releasing', 'repicking', 'no_rose', 'no_person'];
+const FLOWER_PHASES: FlowerPhase[] = ['looking', 'picking', 'turning', 'offering', 'waiting_thanks', 'releasing', 'putting_back', 'repicking', 'no_rose', 'no_person'];
 
 /** How far FLOWER is (the robot's manipulation/flower.py state): it picks the rose and offers it until STOP. */
 export interface FlowerProgress {
@@ -393,6 +399,7 @@ const FLOWER_TEXT: Record<FlowerPhase, TextKey> = {
   offering: 'cmdFlowerOffering',
   waiting_thanks: 'cmdFlowerWaiting',
   releasing: 'cmdFlowerReleasing',
+  putting_back: 'cmdFlowerPuttingBack',
   repicking: 'cmdFlowerRepicking',
   no_rose: 'cmdFlowerNoRose',
   no_person: 'cmdFlowerNoPerson',

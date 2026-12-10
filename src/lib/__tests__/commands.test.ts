@@ -170,6 +170,7 @@ describe('readings', () => {
     });
     expect(s?.flower).toEqual({ phase: 'waiting_thanks', given: 2, picks: 3, drops: 1, method: 'rl', stopped: false });
     expect(s?.sort).toBeNull();
+    expect(toSkillState({ status: 'running', skill: 'flower', flower: { phase: 'putting_back' } })?.flower?.phase).toBe('putting_back');
     expect(toSkillState({ status: 'running', skill: 'flower', flower: { phase: 'dancing', given: -2, method: 'magic' } })?.flower).toEqual({
       phase: null,
       given: 0,
@@ -191,6 +192,7 @@ describe('readings', () => {
     expect(flowerLine('running', { ...f, phase: 'offering' })).toEqual({ key: 'cmdFlowerOffering', given: 1, rl: false });
     expect(flowerLine('running', { ...f, phase: 'waiting_thanks' })).toEqual({ key: 'cmdFlowerWaiting', given: 1, rl: false });
     expect(flowerLine('running', { ...f, phase: 'releasing' })).toEqual({ key: 'cmdFlowerReleasing', given: 1, rl: false });
+    expect(flowerLine('running', { ...f, phase: 'putting_back' })).toEqual({ key: 'cmdFlowerPuttingBack', given: 1, rl: false });
     expect(flowerLine('running', { ...f, phase: 'repicking' })).toEqual({ key: 'cmdFlowerRepicking', given: 1, rl: false });
     expect(flowerLine('running', { ...f, phase: 'no_rose' })).toEqual({ key: 'cmdFlowerNoRose', given: 1, rl: false });
     expect(flowerLine('running', { ...f, phase: 'no_person' })).toEqual({ key: 'cmdFlowerNoPerson', given: 1, rl: false });
@@ -215,6 +217,11 @@ describe('readings', () => {
       ["I can't turn my waist back to the front safely.", 'cmdFlowerWaist'],
       ['The arm controller is not answering.', 'cmdFlowerController'],
       ["I can't tell whether I'm holding the rose, so I stopped.", 'cmdFlowerHoldUnknown'],
+      ['Please bring my arm to its home pose first.', 'cmdFlowerNeedHome'],
+      ['I missed the rose three times in a row, so I stopped.', 'cmdFlowerMisses'],
+      ['Please teach me the table again with three touches.', 'cmdFlowerTeachTable'],
+      ['Please run the hover check first.', 'cmdFlowerNeedHover'],
+      ["I can't put the rose back safely, so I stopped.", 'cmdFlowerCantPutBack'],
       ["I can't move my arm there safely.", 'armBlocked'],
       ["That would bring my hand too close to my head, so I won't move my arm.", 'armNearHead'],
       ["My arm is in a position I don't know, so I won't move it. Please bring it near its look pose by hand.", 'armUnknownPose'],
