@@ -669,7 +669,9 @@ export default function CommandsScreen() {
   // the last row in the middle (owner, 2026-11-24): its four tiles as wide as the tiles above, in one row when four
   // columns fit, else two by two
   const lastPerRow = cols >= LAST_ROW.length ? LAST_ROW.length : 2;
-  const lastRowW = lastPerRow * tileW + (lastPerRow - 1) * gap;
+  // one pixel to spare per tile, as in fit(): an exact width rounds the fractional gaps up in a browser and Sort
+  // dropped to a row of its own (owner, 2026-12-10)
+  const lastRowW = Math.min(inner, lastPerRow * (tileW + 1) + (lastPerRow - 1) * gap);
 
   const statusLine = (): { dot: string; head: string; words: string } => {
     if (group === 'armSetup' && power.note) return { dot: mono.yellow, head: t('cmdGroupArmSetup'), words: t(power.note) };
