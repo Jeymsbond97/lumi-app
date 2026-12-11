@@ -10,6 +10,7 @@ export type CommandIconName =
   | 'sort'
   | 'flower'
   | 'wave'
+  | 'bye'
   | 'come'
   | 'follow'
   | 'goto'
@@ -68,9 +69,11 @@ export function CommandIcon({ name, size, color }: { name: CommandIconName; size
           <Path d="M12 12.5v9M12 18c-.8-2.2-2.8-3.2-5-2.8.6 2.1 2.6 3.3 5 2.8z" {...p} />
         </>
       )}
-      {name === 'wave' && (
+      {(name === 'wave' || name === 'bye') && (
+        // bye: the same hand turned fingers down (a goodbye)
         <Path
           d="M8.5 13V6.5a1.5 1.5 0 0 1 3 0V11M11.5 11V4.5a1.5 1.5 0 0 1 3 0V11M14.5 11V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.8a5 5 0 0 1-4.3-2.5L4.2 13a1.5 1.5 0 0 1 2.6-1.5L8.5 13M19.5 3.5l1.5-1M20.5 7H22"
+          transform={name === 'bye' ? 'rotate(180 12 12)' : undefined}
           {...p}
         />
       )}
