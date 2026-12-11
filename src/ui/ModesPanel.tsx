@@ -3,7 +3,7 @@
 // each. Tap the switch, or slide it right to switch on and left to switch off.
 // A switch shows what the robot says, not what was tapped: it moves once the robot answers.
 import { useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
+import { StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
 import { useSteadyWindow } from '../lib/steadyWindow';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
@@ -52,7 +52,10 @@ export function ModesPanel() {
   const { connection, modes, setModes, status } = useRobot();
   const { height: h } = useSteadyWindow();
   const inset = useSafeAreaInsets();
-  const [busy, setBusy] = useState<Mode | null>(null);
+  // the switch being changed and the state asked for: the switch shows that state at once (dimmed until the robot
+  // answers) instead of vanishing behind a spinner; on no answer it falls back to the robot's state
+  const [pending, setPending] = useState<{ m: Mode; on: boolean } | null>(null);
+  const busy = pending?.m ?? null;
   const [failed, setFailed] = useState(false);
   const startX = useRef(0);
   const { text, sw, rowH } = modeSizes(h);
@@ -65,11 +68,11 @@ export function ModesPanel() {
   const set = (m: Mode, on: boolean) => {
     if (busy || on === modes[m] || (on && locked(m))) return;
     Haptics.selectionAsync().catch(() => {});
-    setBusy(m);
+    setPending({ m, on });
     setFailed(false);
     setMode(connection.baseUrl, m, on)
       .then(setModes, () => setFailed(true))
-      .finally(() => setBusy(null));
+      .finally(() => setPending(null));
   };
 
   const onRelease = (m: Mode) => (e: GestureResponderEvent) => {
@@ -84,7 +87,7 @@ export function ModesPanel() {
         <Line x1={1} y1={0} x2={1} y2={railH} stroke={mono.dim} strokeWidth={1} strokeDasharray="3 4" />
       </Svg>
       {MODES.map((m) => {
-        const on = modes[m];
+        const on = pending?.m === m ? pending.on : modes[m];
         return (
           <View key={m} style={[styles.row, { height: rowH, gap: text * 0.8 }, locked(m) && styles.locked]}>
             <View style={[styles.dot, on && styles.dotOn]} />
@@ -110,13 +113,9 @@ export function ModesPanel() {
               accessibilityActions={[{ name: 'activate' }]}
               onAccessibilityAction={(e) => e.nativeEvent.actionName === 'activate' && set(m, !on)}
             >
-              {busy === m ? (
-                <View style={{ width: sw, height: sw * 0.55, justifyContent: 'center', alignItems: 'center' }}>
-                  <ActivityIndicator size="small" color={mono.text} />
-                </View>
-              ) : (
+              <View style={busy === m && styles.pending}>
                 <Toggle on={on} w={sw} />
-              )}
+              </View>
             </View>
           </View>
         );
@@ -134,6 +133,7 @@ const styles = StyleSheet.create({
   rail: { position: 'absolute', left: 0, top: 0 },
   row: { flexDirection: 'row', alignItems: 'center' },
   locked: { opacity: 0.35 },
+  pending: { opacity: 0.55 },
   dot: {
     position: 'absolute',
     left: -21,
