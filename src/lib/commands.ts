@@ -457,6 +457,9 @@ export const releaseRequest: Request = { path: '/tasks/release' };
 export const waveRequest: Request = { path: '/arm/wave', timeoutMs: 90000 };
 /** A goodbye wave: Lumi always says a formal Korean goodbye while it waves (lumi-wave /arm/wave_bye). */
 export const byeRequest: Request = { path: '/arm/wave_bye', timeoutMs: 90000 };
+/** A welcome wave (temporary, owner 2026-12-17, for the opening event): Lumi waves and says a formal Korean welcome
+ *  (lumi-wave /arm/wave_welcome). Remove with Home's WELCOME button after the event. */
+export const welcomeRequest: Request = { path: '/arm/wave_welcome', timeoutMs: 90000 };
 export const comeRequest = commandRequest('come here');
 export const followRequest = commandRequest('follow me');
 export const goRequest = (marker: string): Request => ({ path: '/agv/go', body: { marker } });

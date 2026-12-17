@@ -6,12 +6,14 @@
 // until the wave has ended; a refusal or no answer shows under it for a moment.
 // Under it the goodbye (owner, 2026-12-11): the hand turned down, POST /arm/wave_bye, Lumi waves and says a formal
 // Korean goodbye at the same time. On the edge it sits under the wave tab; right of STOP it sits right of the wave.
+// Under that the WELCOME (owner, 2026-12-17, temporary for the opening event, remove afterwards): the hand with a
+// heart, POST /arm/wave_welcome, Lumi waves and says a formal Korean welcome, a different one each time.
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSteadyWindow } from '../lib/steadyWindow';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import { blocked, byeRequest, reasonKey, send, toOutcome, waveRequest, type Request } from '../lib/commands';
+import { blocked, byeRequest, reasonKey, send, toOutcome, waveRequest, welcomeRequest, type Request } from '../lib/commands';
 import { useI18n } from '../lib/i18n';
 import { useRobot } from '../lib/robot';
 import { CommandIcon } from './CommandIcon';
@@ -23,14 +25,19 @@ import { clamp, fonts, mono } from './theme';
 
 const NOTE_MS = 3500; // a refusal stays this long
 const GAP = 18; // at least this between the buttons and the modes below them, and the name above them
-const BETWEEN = 10; // between the wave and the goodbye
+const BETWEEN = 10; // between the wave, the goodbye and the welcome
+
+type Kind = 'wave' | 'bye' | 'welcome';
+const KINDS: readonly Kind[] = ['wave', 'bye', 'welcome'];
+const REQUEST: Record<Kind, Request> = { wave: waveRequest, bye: byeRequest, welcome: welcomeRequest };
+const LABEL = { wave: 'cmdWave', bye: 'cmdBye', welcome: 'cmdWelcome' } as const;
 
 export function WaveButton() {
   const { t } = useI18n();
   const { connection, status } = useRobot();
   const { width: w, height: h } = useSteadyWindow();
   const inset = useSafeAreaInsets();
-  const [busy, setBusy] = useState<'wave' | 'bye' | null>(null);
+  const [busy, setBusy] = useState<Kind | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
   useEffect(() => {
@@ -49,7 +56,7 @@ export function WaveButton() {
   // else right of STOP
   const modes = modesBox(h, inset.bottom);
   const modesTop = h - modes.bottom - modes.height;
-  const edge = cam.buttonTop + 2 * tabH + BETWEEN + GAP <= modesTop && cam.buttonTop >= nameBlockBottom(h, inset.top) + GAP;
+  const edge = cam.buttonTop + KINDS.length * tabH + (KINDS.length - 1) * BETWEEN + GAP <= modesTop && cam.buttonTop >= nameBlockBottom(h, inset.top) + GAP;
   const stop = stopSize(h);
   const place = edge
     ? { left: 0, top: cam.buttonTop }
@@ -57,7 +64,7 @@ export function WaveButton() {
 
   const why = blocked(['arm'], { modes: null, armOn: status?.armState === 'enabled', holding: null });
 
-  const wave = (kind: 'wave' | 'bye', req: Request) => {
+  const wave = (kind: Kind, req: Request) => {
     setBusy(kind);
     send(connection.baseUrl, req).then((reply) => {
       setBusy(null);
@@ -70,7 +77,7 @@ export function WaveButton() {
     });
   };
 
-  const tap = (kind: 'wave' | 'bye') => {
+  const tap = (kind: Kind) => {
     if (busy) return;
     if (why) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
@@ -78,7 +85,7 @@ export function WaveButton() {
       return;
     }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    wave(kind, kind === 'bye' ? byeRequest : waveRequest);
+    wave(kind, REQUEST[kind]);
   };
 
   if (!status) return null;
@@ -86,13 +93,13 @@ export function WaveButton() {
     <>
       <View style={[styles.root, place]} pointerEvents="box-none">
         <View style={edge ? styles.column : styles.row} pointerEvents="box-none">
-          {(['wave', 'bye'] as const).map((kind) => (
+          {KINDS.map((kind) => (
             <Pressable
               key={kind}
               onPress={() => tap(kind)}
               hitSlop={8}
               accessibilityRole="button"
-              accessibilityLabel={t(kind === 'bye' ? 'cmdBye' : 'cmdWave')}
+              accessibilityLabel={t(LABEL[kind])}
               accessibilityState={{ busy: busy === kind, disabled: !!why }}
               style={({ pressed }) => [
                 styles.tab,

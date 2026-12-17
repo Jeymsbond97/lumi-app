@@ -11,6 +11,7 @@ export type CommandIconName =
   | 'flower'
   | 'wave'
   | 'bye'
+  | 'welcome'
   | 'come'
   | 'follow'
   | 'goto'
@@ -76,6 +77,16 @@ export function CommandIcon({ name, size, color }: { name: CommandIconName; size
           transform={name === 'bye' ? 'rotate(180 12 12)' : undefined}
           {...p}
         />
+      )}
+      {name === 'welcome' && (
+        // the waving hand with a small heart: a warm welcome (temporary, for the opening event)
+        <>
+          <Path
+            d="M8.5 13V6.5a1.5 1.5 0 0 1 3 0V11M11.5 11V4.5a1.5 1.5 0 0 1 3 0V11M14.5 11V6.5a1.5 1.5 0 0 1 3 0V14a6 6 0 0 1-6 6h-.8a5 5 0 0 1-4.3-2.5L4.2 13a1.5 1.5 0 0 1 2.6-1.5L8.5 13"
+            {...p}
+          />
+          <Path d="M20 8.5l-2.1-2a1.25 1.25 0 0 1 2.1-1.4 1.25 1.25 0 0 1 2.1 1.4z" {...p} />
+        </>
       )}
       {(name === 'come' || name === 'follow') && (
         <>
