@@ -50,3 +50,7 @@ Move the purple laser dots onto the walls, then save.
 | Home | Map |
 |---|---|
 | ![Early home](docs/media/early-home.png) | ![Early map](docs/media/early-map.png) |
+
+## Documents
+
+Every screen, the setup guides and where each kind of file lives: [docs/README.md](docs/README.md).
