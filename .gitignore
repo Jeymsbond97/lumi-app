@@ -8,7 +8,7 @@ android/
 .env
 .env.*
 .DS_Store
-PLAN.md
+docs/private/
 .superpowers/
 
 # Blender model pipeline: work files and the uncompressed export
