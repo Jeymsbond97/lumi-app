@@ -6,8 +6,8 @@
 // until the wave has ended; a refusal or no answer shows under it for a moment.
 // Under it the goodbye (owner, 2026-12-11): the hand turned down, POST /arm/wave_bye, Lumi waves and says a formal
 // Korean goodbye at the same time. On the edge it sits under the wave tab; right of STOP it sits right of the wave.
-// Right next to STOP, smaller, the HELLO (owner, 2026-12-18): POST /arm/wave_chat, Lumi waves and says a Korean hello,
-// how they are, who it is and an offer of help, the hand swinging until the words end; for someone who comes close.
+// Right next to STOP, smaller, the HELLO (owner, 2026-12-18): POST /arm/wave_chat, Lumi waves and says the Korean visit
+// greeting (hello, thanks for the visit, who it is, a wish), the hand swinging until the words end; for someone who comes close.
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSteadyWindow } from '../lib/steadyWindow';
