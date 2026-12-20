@@ -116,9 +116,9 @@ export function CameraFeed({
       }
       fails += 1;
       // a shown picture stays while it is fresh: a few lost pictures on a weak Wi-Fi do not blank the view and bring
-      // it back a second later (owner, 2026-12-09: the cameras went off and on)
+      // it back a second later (owner, 2026-12-09: the cameras went off and on); the first lost one is asked again at once
       if (fails >= FAILS_SHOWN && Date.now() - lastOk > STALE_S * 1000) setFailed(true);
-      later(ask, RETRY_MS);
+      later(ask, fails === 1 ? FRAME_MS : RETRY_MS);
     };
     const loaded = (uri: string, slot: Slot) => {
       if (!on || uri !== pending) return;
