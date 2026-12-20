@@ -17,6 +17,7 @@ import {
   latestUrl,
   RETRY_MS,
   SLOW_BIG_MS,
+  STALE_S,
   type CameraInfo,
   type CameraName,
 } from '../lib/camera';
@@ -80,6 +81,7 @@ export function CameraFeed({
     let fails = 0;
     let big = sharp; // falls back to the 640 px picture when the robot has no hd.jpg yet
     let bigSeen = false;
+    let lastOk = 0;
     // a Wi-Fi too slow for the big picture: the small one for a while, then the big one is tried again
     let bigLoad: number | null = null;
     let smallUntil = 0;
@@ -113,7 +115,9 @@ export function CameraFeed({
         return later(ask, 0);
       }
       fails += 1;
-      if (fails >= FAILS_SHOWN) setFailed(true);
+      // a shown picture stays while it is fresh: a few lost pictures on a weak Wi-Fi do not blank the view and bring
+      // it back a second later (owner, 2026-12-09: the cameras went off and on)
+      if (fails >= FAILS_SHOWN && Date.now() - lastOk > STALE_S * 1000) setFailed(true);
       later(ask, RETRY_MS);
     };
     const loaded = (uri: string, slot: Slot) => {
@@ -121,6 +125,7 @@ export function CameraFeed({
       clearTimeout(watchdog);
       pending = null;
       fails = 0;
+      lastOk = Date.now();
       if (big) bigSeen = true;
       if (pendingBig) {
         bigLoad = averageLoad(bigLoad, Date.now() - askedAt);
