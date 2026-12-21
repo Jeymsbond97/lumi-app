@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSteadyWindow } from '../lib/steadyWindow';
+import { useKeyboardUp } from '../lib/keyboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, usePathname, type Href } from 'expo-router';
 import * as Haptics from 'expo-haptics';
@@ -32,6 +33,7 @@ export function Dock() {
   const { height: h } = useSteadyWindow();
   const inset = useSafeAreaInsets();
   const [note, setNote] = useState(false);
+  const keyboard = useKeyboardUp();
   const text = clamp(11, 0.02 * h, 15);
 
   useEffect(() => {
@@ -47,6 +49,8 @@ export function Dock() {
     else setNote(true);
   };
 
+  // with a keyboard up it rose above it, over the dialog being typed in
+  if (keyboard) return null;
   return (
     <View style={[styles.row, { bottom: 18 + inset.bottom }]} pointerEvents="box-none">
       {note && <Text style={[styles.note, { fontSize: text }]}>{t('soon')}</Text>}
