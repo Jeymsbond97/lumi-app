@@ -1,4 +1,5 @@
 // Asks for a name (a marker), in the same dark look as ConfirmDialog. It sits under STOP, like that dialog.
+// `kind`: a choice under the name, NORMAL (the default) or CHARGER (a type 11 marker the base docks with).
 import { useEffect, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSteadyWindow } from '../lib/steadyWindow';
@@ -13,7 +14,9 @@ interface Props {
   rule: TextKey;
   initial: string;
   valid: (name: string) => boolean;
-  onDone: (name: string) => void;
+  onDone: (name: string, charger: boolean) => void;
+  /** Offer NORMAL or CHARGER for the marker (NORMAL first). */
+  kind?: boolean;
   onClose: () => void;
 }
 
@@ -22,11 +25,12 @@ export function NameDialog(props: Props) {
   return props.open ? <Ask {...props} /> : null;
 }
 
-function Ask({ title, rule, initial, valid, onDone, onClose }: Props) {
+function Ask({ title, rule, initial, valid, onDone, onClose, kind }: Props) {
   const { t } = useI18n();
   const { width, height } = useSteadyWindow();
   const size = clamp(13, 0.022 * height, 17);
   const [name, setName] = useState(initial);
+  const [charger, setCharger] = useState(false);
   const keyboard = useKeyboardUp();
   // with a keyboard up the card sits at the top, its buttons above the keyboard
   const place = keyboard ? { justifyContent: 'flex-start' as const, paddingTop: 0.1 * height } : null;
@@ -56,17 +60,18 @@ function Ask({ title, rule, initial, valid, onDone, onClose }: Props) {
             autoCapitalize="none"
             autoCorrect={false}
             maxLength={50}
-            onSubmitEditing={() => ok && onDone(name)}
+            onSubmitEditing={() => ok && onDone(name, charger)}
             style={[styles.input, { fontSize: size * 1.1, paddingVertical: size * 0.6 }, !ok && styles.inputBad]}
             placeholderTextColor={mono.dim}
           />
           <Text style={[styles.rule, { fontSize: size * 0.8 }, !ok && styles.ruleBad]}>{t(rule)}</Text>
+          {kind && <KindChoice charger={charger} onChange={setCharger} size={size} />}
           <View style={[styles.buttons, { gap: size * 0.7 }]}>
             <Pressable onPress={onClose} accessibilityRole="button" style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
               <Text style={[styles.buttonText, { fontSize: size * 0.9, color: mono.soft }]}>{t('cancel')}</Text>
             </Pressable>
             <Pressable
-              onPress={() => ok && onDone(name)}
+              onPress={() => ok && onDone(name, charger)}
               disabled={!ok}
               accessibilityRole="button"
               accessibilityState={{ disabled: !ok }}
@@ -78,6 +83,33 @@ function Ask({ title, rule, initial, valid, onDone, onClose }: Props) {
         </Animated.View>
       </View>
     </Animated.View>
+  );
+}
+
+/** NORMAL or CHARGER for a marker (a charger's is type 11: the base docks with it), the note under CHARGER. */
+export function KindChoice({ charger, onChange, size }: { charger: boolean; onChange: (charger: boolean) => void; size: number }) {
+  const { t } = useI18n();
+  return (
+    <>
+      <View style={[styles.kinds, { gap: size * 0.6 }]} accessibilityRole="radiogroup">
+        {([false, true] as const).map((c) => {
+          const on = charger === c;
+          const colour = on ? (c ? mono.blue : mono.text) : mono.soft;
+          return (
+            <Pressable
+              key={String(c)}
+              onPress={() => onChange(c)}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: on }}
+              style={({ pressed }) => [styles.kind, { borderColor: on ? colour : mono.dim }, pressed && styles.pressed]}
+            >
+              <Text style={[styles.buttonText, { fontSize: size * 0.8, color: colour }]}>{t(c ? 'mapCharger' : 'mapNormal')}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      {charger && <Text style={[styles.rule, styles.chargerNote, { fontSize: size * 0.8 }]}>{t('mapChargerSaveNote')}</Text>}
+    </>
   );
 }
 
@@ -94,6 +126,9 @@ const styles = StyleSheet.create({
   },
   inputBad: { borderBottomColor: mono.red },
   rule: { fontFamily: fonts.mono, color: mono.soft },
+  kinds: { flexDirection: 'row' },
+  kind: { borderRadius: 999, borderWidth: 1.5, paddingHorizontal: 14, paddingVertical: 7 },
+  chargerNote: { color: mono.blue },
   ruleBad: { color: mono.red },
   buttons: { flexDirection: 'row', justifyContent: 'flex-end' },
   button: { borderRadius: 999, borderWidth: 1.5, borderColor: mono.dim, paddingHorizontal: 16, paddingVertical: 9 },

@@ -764,9 +764,9 @@ export default function MapScreen() {
     const call = picked ? goMarker(url, picked) : point ? goPoint(url, point.x, point.y, heading) : null;
     call?.then(done('mapGoing'), failedNote);
   };
-  const save = (name: string) => {
+  const save = (name: string, charger = false) => {
     setNaming(null);
-    saveMarker(url, name, point ? { ...point, theta: heading } : undefined).then(() => {
+    saveMarker(url, name, point ? { ...point, theta: heading } : undefined, charger).then(() => {
       setNote({ key: 'mapSaved' });
       setPoint(null);
       setPicked(name);
@@ -1827,6 +1827,7 @@ export default function MapScreen() {
         initial={nextMarkerName(info?.markers.map((m) => m.name) ?? [])}
         valid={validMarkerName}
         onDone={save}
+        kind
         onClose={() => setNaming(null)}
       />
       <NameDialog
