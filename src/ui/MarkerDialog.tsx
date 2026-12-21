@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSteadyWindow } from '../lib/steadyWindow';
+import { useKeyboardUp } from '../lib/keyboard';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 import { useI18n, type TextKey } from '../lib/i18n';
 import { validMarkerName, type MapMarker } from '../lib/mapGeom';
@@ -40,6 +41,9 @@ function Edit({
   const { width, height } = useSteadyWindow();
   const size = clamp(13, 0.022 * height, 17);
   const [name, setName] = useState(marker.name);
+  const keyboard = useKeyboardUp();
+  // with a keyboard up the card sits at the top, its buttons above the keyboard
+  const place = keyboard ? { justifyContent: 'flex-start' as const, paddingTop: 0.1 * height } : null;
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -59,7 +63,7 @@ function Edit({
   return (
     <Animated.View style={StyleSheet.absoluteFill} entering={FadeIn.duration(140)} exiting={FadeOut.duration(120)}>
       <Pressable style={[StyleSheet.absoluteFill, styles.backdrop]} onPress={onClose} accessibilityLabel={t('cancel')} />
-      <View style={styles.center} pointerEvents="box-none">
+      <View style={[styles.center, place]} pointerEvents="box-none">
         <Animated.View
           entering={ZoomIn.duration(160)}
           accessibilityViewIsModal
