@@ -1,6 +1,7 @@
 // Edits one marker of the map, as the base's own page does: a new name, moved to where Lumi stands, or deleted.
 // The same card edits a no-go line (a new name or deleted).
-// A charger's marker (the base docks with it) keeps being one when renamed or moved. Same look as NameDialog, under STOP.
+// A marker is NORMAL or CHARGER (type 11, the base docks with it): kept when renamed or moved, changed here too.
+// Same look as NameDialog, under STOP.
 import { useEffect, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSteadyWindow } from '../lib/steadyWindow';
@@ -8,6 +9,7 @@ import { useKeyboardUp } from '../lib/keyboard';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 import { useI18n, type TextKey } from '../lib/i18n';
 import { validMarkerName, type MapMarker } from '../lib/mapGeom';
+import { KindChoice } from './NameDialog';
 import { clamp, fonts, mono } from './theme';
 
 interface Props {
@@ -16,7 +18,10 @@ interface Props {
   title?: TextKey;
   /** Every marker's name on this map: a new name may not be one of them. */
   names: string[];
-  onRename: (name: string) => void;
+  /** The new name (or the same) and, with `kind`, whether it is a charger's marker. */
+  onRename: (name: string, charger: boolean) => void;
+  /** Markers only: NORMAL or CHARGER can be changed. */
+  kind?: boolean;
   /** Markers only: put it where Lumi stands. */
   onMoveHere?: () => void;
   onDelete: () => void;
@@ -36,11 +41,13 @@ function Edit({
   onMoveHere,
   onDelete,
   onClose,
+  kind,
 }: Props & { marker: NonNullable<Props['marker']> }) {
   const { t } = useI18n();
   const { width, height } = useSteadyWindow();
   const size = clamp(13, 0.022 * height, 17);
   const [name, setName] = useState(marker.name);
+  const [charger, setCharger] = useState(!!marker.dock);
   const keyboard = useKeyboardUp();
   // with a keyboard up the card sits at the top, its buttons above the keyboard
   const place = keyboard ? { justifyContent: 'flex-start' as const, paddingTop: 0.1 * height } : null;
@@ -55,7 +62,8 @@ function Edit({
 
   const changed = name !== marker.name;
   const taken = changed && names.includes(name);
-  const ok = changed && !taken && validMarkerName(name);
+  const kindChanged = !!kind && charger !== !!marker.dock;
+  const ok = (changed || kindChanged) && !taken && validMarkerName(name);
   const bad = changed && !ok;
   const font = { fontSize: size * 0.9 };
   const button = { height: size * 2.8, paddingHorizontal: size * 1.1 };
@@ -77,17 +85,18 @@ function Edit({
           ]}
         >
           <Text style={[styles.title, { fontSize: size * 0.8 }]}>{t(title)}</Text>
-          {marker.dock && <Text style={[styles.charger, { fontSize: size * 0.8 }]}>⌂ {t('mapChargerNote')}</Text>}
+          {marker.dock && !kind && <Text style={[styles.charger, { fontSize: size * 0.8 }]}>⌂ {t('mapChargerNote')}</Text>}
           <TextInput
             value={name}
             onChangeText={setName}
             autoCapitalize="none"
             autoCorrect={false}
             maxLength={50}
-            onSubmitEditing={() => ok && onRename(name)}
+            onSubmitEditing={() => ok && onRename(name, charger)}
             style={[styles.input, { fontSize: size * 1.1, paddingVertical: size * 0.6 }, bad && styles.inputBad]}
           />
           <Text style={[styles.rule, { fontSize: size * 0.8 }, bad && styles.ruleBad]}>{t(taken ? 'mapNameTaken' : 'mapNameRule')}</Text>
+          {kind && <KindChoice charger={charger} onChange={setCharger} size={size} />}
           <View style={[styles.buttons, { gap: size * 0.7 }]}>
             <Pressable
               onPress={onDelete}
@@ -114,7 +123,7 @@ function Edit({
               <Text style={[styles.buttonText, font, { color: mono.soft }]}>{t('cancel')}</Text>
             </Pressable>
             <Pressable
-              onPress={() => ok && onRename(name)}
+              onPress={() => ok && onRename(name, charger)}
               disabled={!ok}
               accessibilityRole="button"
               accessibilityState={{ disabled: !ok }}

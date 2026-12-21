@@ -790,10 +790,22 @@ export default function MapScreen() {
         },
       ],
     });
-  const rename = (m: MapMarker, name: string) => {
+  const rename = (m: MapMarker, name: string, charger = m.dock) => {
     setEditing(null);
+    const at = { x: m.x, y: m.y, theta: m.theta };
+    if (name === m.name) {
+      // only NORMAL / CHARGER changed: the same name saved again with the other type, the old one deleted first (a
+      // name is unique); a refused save puts the old one back
+      deleteMarker(url, m.name)
+        .then(() => saveMarker(url, name, at, charger).catch((e) => saveMarker(url, name, at, m.dock).then(() => Promise.reject(e))))
+        .then(() => {
+          setNote({ key: 'mapSaved' });
+          load();
+        }, failedNote);
+      return;
+    }
     // the base has no rename: the marker is saved again under the new name, then the old one goes
-    saveMarker(url, name, { x: m.x, y: m.y, theta: m.theta }, m.dock)
+    saveMarker(url, name, at, charger)
       .then(() => deleteMarker(url, m.name))
       .then(() => {
         setNote({ key: 'mapRenamed' });
@@ -1810,7 +1822,8 @@ export default function MapScreen() {
       <MarkerDialog
         marker={editing}
         names={info?.markers.map((m) => m.name) ?? []}
-        onRename={(name) => editing && rename(editing, name)}
+        onRename={(name, charger) => editing && rename(editing, name, charger)}
+        kind
         onMoveHere={() => editing && moveHere(editing)}
         onDelete={() => {
           if (!editing) return;
