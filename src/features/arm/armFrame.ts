@@ -1,6 +1,6 @@
 // Where the arm's flange is for given joint angles, in the controller's frame (Cobo π, GET /arm/state's tcp): the
 // model's own link chain (assets/model/lumi.glb, from joint_l_a1 to link_at) placed on the controller's base.
-// Fitted on 2026-11-19 to 13 kine_forward readings of the controller (src/lib/__tests__/armFrame.test.ts), within
+// Fitted on 2026-11-19 to 13 kine_forward readings of the controller (src/features/arm/__tests__/armFrame.test.ts), within
 // about 1 mm: the model's joint angles ARE the controller's (no signs or zero offsets to change), and the controller's
 // base frame sees the model's arm frame turned so that the model's J1 axis (its y) is the controller's +x, its x the
 // controller's -z and its z the controller's -y, 30.4 mm along +x. On Lumi the arm is mounted on its side: J1 lies

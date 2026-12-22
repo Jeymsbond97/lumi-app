@@ -1,18 +1,18 @@
-// ARM SETUP's controls in Cobo π's shapes (shapes in lib/armPad), dark themed:
+// ARM SETUP's controls in Cobo π's shapes (shapes in features/arm/armPad), dark themed:
 // - JointArc: a joint's angle over its quarter ring; hold the lower left half for minus, the upper right for plus;
 // - HandPad: the Z capsule (Z+ top, Z- bottom) beside the round pad (Y+ top, Y- bottom, X- left, X+ right);
 // - TickSlider: the arm speed on Cobo π's ticked scale (1, 5, 20, 50, 100), its percent in a box at the top right.
-// Each half or wedge is a bare HoldButton over the drawing, so holding works as everywhere (ui/useJogHold).
+// Each half or wedge is a bare HoldButton over the drawing, so holding works as everywhere (features/arm/useJogHold).
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
-import { jointArc, padWedges, type Box, type PadKey } from '../lib/armPad';
+import { jointArc, padWedges, type Box, type PadKey } from './armPad';
 import { sameJog, HoldButton } from './HoldButton';
-import type { ArmAxis, JogCommand, TcpAxis } from '../lib/jog';
-import { SPEED_STEP, stepPercent, tickFraction, tickLabels, tickValue, type SpeedRange } from '../lib/speed';
+import type { ArmAxis, JogCommand, TcpAxis } from './jog';
+import { SPEED_STEP, stepPercent, tickFraction, tickLabels, tickValue, type SpeedRange } from '../drive/speed';
 import type { JogControl } from './useJogHold';
-import { fonts, mono } from './theme';
+import { fonts, mono } from '../../ui/theme';
 
 const FILL = 'rgba(255,255,255,0.07)';
 const EDGE = 'rgba(255,255,255,0.28)';
@@ -76,7 +76,7 @@ export function JointArc({
 }
 
 // ---------- the hand: Z capsule and the round X Y pad ----------
-/** What each wedge moves: the arm's base frame, x +1 forward, y +1 left, z +1 up (lib/jog). */
+/** What each wedge moves: the arm's base frame, x +1 forward, y +1 left, z +1 up (features/arm/jog). */
 const PAD_MOVES: Record<PadKey, { axis: TcpAxis; direction: 1 | -1 }> = {
   up: { axis: 'tcp_y', direction: 1 },
   down: { axis: 'tcp_y', direction: -1 },

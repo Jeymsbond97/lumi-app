@@ -1,14 +1,15 @@
-// The hold-to-move loop (lib/jog) of Drive and of Commands' ARM SETUP tied to the screen: it ends when the screen is
+// The hold-to-move loop (features/arm/jog) of Drive and of Commands' ARM SETUP tied to the screen: it ends when the screen is
 // left (Tabs keep the screen alive, so leaving it is a blur, not an unmount), when the app leaves the foreground, on
 // STOP, and when the screen or the panel goes away. A failed call or a failed step ends it too and says why.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 import { useIsFocused } from 'expo-router';
-import { BusyError, jog, jogStop } from '../lib/api';
-import { onDriveStop } from '../lib/driveLock';
-import type { TextKey } from '../lib/i18n';
-import { createJogHold, holdAllowed, type JogCommand, type JogFailure, type JogHold } from '../lib/jog';
-import { useRobot } from '../lib/robot';
+import { BusyError } from '../../lib/api';
+import { jog, jogStop } from './jogApi';
+import { onDriveStop } from '../drive/driveLock';
+import type { TextKey } from '../../lib/i18n';
+import { createJogHold, holdAllowed, type JogCommand, type JogFailure, type JogHold } from './jog';
+import { useRobot } from '../../lib/robot';
 
 const FAILURE_TEXT: Record<JogFailure, TextKey> = { busy: 'busy', noAnswer: 'noAnswer', refused: 'driveMoveFailed' };
 

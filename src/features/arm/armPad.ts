@@ -1,10 +1,10 @@
-// The shapes of ARM SETUP's Cobo π style controls (ui/ArmPads.tsx) and its TCP read-out, as plain numbers:
+// The shapes of ARM SETUP's Cobo π style controls (features/arm/ArmPads.tsx) and its TCP read-out, as plain numbers:
 // - a joint's quarter ring (9 o'clock to 12 o'clock round the box's bottom right corner), split into a minus half
 //   (lower left) and a plus half (upper right), each with a chevron along the ring and a touch box;
 // - the round pad for the hand: Y+ top, Y- bottom, X- left, X+ right, as four ring wedges with touch boxes;
 // - GET /arm/state's `tcp` [x, y, z mm, rx, ry, rz deg] as the read-out under the 3D view.
 // Angles are in degrees on screen: 0 is right, 90 down (SVG's y grows downwards), 180 left, 270 up.
-import type { TextKey } from './i18n';
+import type { TextKey } from '../../lib/i18n';
 
 export interface Box {
   x: number;

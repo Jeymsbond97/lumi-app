@@ -1,20 +1,20 @@
 // ARM SETUP on the Commands screen (docs/COMMANDS.md): the arm by hand, laid out as Cobo π's Manual page in the
 // app's dark look. A slim header (the arm's state chip, asked first; STOP ARM), then
-// - a tablet: left, the arm alone in a 3D simulation (ui/LumiScene, the scene's arm view) with the live TCP read-out
+// - a tablet: left, the arm alone in a 3D simulation (features/home/scene/LumiScene, the scene's arm view) with the live TCP read-out
 //   under it, over the JOINTS / POSES panel (J1 to J6 as quarter rings: hold a half to turn the joint); right, the hand
 //   pad (Z capsule, round X Y pad), the gripper and the speed on Cobo π's ticked scale;
 // - a phone on its side: the 3D arm left (STOP ARM on its corner; the arm chip is the shared one on top), the controls
-//   in tabs (JOINTS, POSES, MOVE) in the middle, the speed fader right (lib/arm armSetupLayout). Where the controls
+//   in tabs (JOINTS, POSES, MOVE) in the middle, the speed fader right (features/arm/arm armSetupLayout). Where the controls
 //   scroll, holds start after a still moment (HoldButton delayed).
 // Holding stops on release, on a second finger, on leaving the screen or this group, in the background, on STOP and
-// on a failure (ui/useJogHold). How each tap went is told on the Commands status line (onReport).
+// on a failure (features/arm/useJogHold). How each tap went is told on the Commands status line (onReport).
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSteadyWindow } from '../lib/steadyWindow';
+import { useSteadyWindow } from '../../lib/steadyWindow';
 import { ActivityIndicator, AppState, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import Svg, { Path, Rect } from 'react-native-svg';
-import { BusyError, ARM_TEXT } from '../lib/api';
+import { BusyError, ARM_TEXT } from '../../lib/api';
 import {
   armPowered,
   armSetupLayout,
@@ -34,23 +34,23 @@ import {
   splitPoses,
   teachPose,
   type GripperState,
-} from '../lib/arm';
-import { tcpParts, type PadKey, type Tcp } from '../lib/armPad';
-import { fill, type Phase } from '../lib/commands';
-import { useI18n, type TextKey } from '../lib/i18n';
-import { ARM_AXES, ARM_JOG_SPEED, SPEEDS, type SpeedName } from '../lib/jog';
-import { useRobot } from '../lib/robot';
-import { useLiveJoints } from '../lib/useLiveJoints';
-import { armSceneState, type SceneState } from '../scene/sceneState';
-import type { ConfirmRequest } from './ConfirmDialog';
+} from './arm';
+import { tcpParts, type PadKey, type Tcp } from './armPad';
+import { fill, type Phase } from '../commands/commands';
+import { useI18n, type TextKey } from '../../lib/i18n';
+import { ARM_AXES, ARM_JOG_SPEED, SPEEDS, type SpeedName } from './jog';
+import { useRobot } from '../../lib/robot';
+import { useLiveJoints } from '../home/scene/useLiveJoints';
+import { armSceneState, type SceneState } from '../home/scene/sceneState';
+import type { ConfirmRequest } from '../../ui/ConfirmDialog';
 import { HandPad, JointArc, TickSlider } from './ArmPads';
-import { LumiScene } from './LumiScene';
-import { SpeedFader } from './SpeedFader';
-import { ARM_DOT, Chip } from './StatusHud';
-import { useArmSpeed, type Refusal } from './useDriveSpeed';
+import { LumiScene } from '../home/scene/LumiScene';
+import { SpeedFader } from '../drive/SpeedFader';
+import { ARM_DOT, Chip } from '../controls/StatusHud';
+import { useArmSpeed, type Refusal } from '../drive/useDriveSpeed';
 import { useJogHold } from './useJogHold';
-import type { PowerSwitch } from './usePowerSwitch';
-import { fonts, mono } from './theme';
+import type { PowerSwitch } from '../controls/usePowerSwitch';
+import { fonts, mono } from '../../ui/theme';
 
 const GRIPPER_EVERY_MS = 2000;
 /** The TCP read-out under the 3D arm. */

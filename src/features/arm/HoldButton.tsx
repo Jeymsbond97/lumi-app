@@ -1,7 +1,7 @@
 // A hold-to-move button (style D): the part moves while a finger is on it and stops when it lifts. A second finger
 // anywhere stops it too (React Native gives that finger to this button, even one on STOP). A button that cannot
 // move its part now (disabled) takes the touch only to say why. Inside a ScrollView (`delayed`) the hold starts only
-// after the finger stayed still a moment (lib/jog createDelayedPress), so a scroll that starts on it moves nothing.
+// after the finger stayed still a moment (features/arm/jog createDelayedPress), so a scroll that starts on it moves nothing.
 // `edge` joins two buttons into one pill: the first squares its end side, the second its start side. `flat`: no frame
 // of its own, for a button inside a glass module (Drive's body card), with a hairline between joined halves.
 // `bare`: only the touch area, placed by `style`; its owner draws it (ARM SETUP's arcs and pads, from `jog.held`).
@@ -9,9 +9,9 @@ import { useEffect, useRef } from 'react';
 import { StyleSheet, View, type GestureResponderEvent, type StyleProp, type ViewStyle } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import Svg, { Path } from 'react-native-svg';
-import { createDelayedPress, type DelayedPress, type JogCommand } from '../lib/jog';
+import { createDelayedPress, type DelayedPress, type JogCommand } from './jog';
 import type { JogControl } from './useJogHold';
-import { mono } from './theme';
+import { mono } from '../../ui/theme';
 
 export type Glyph = 'up' | 'down' | 'left' | 'right' | 'minus' | 'plus';
 

@@ -6,16 +6,16 @@
 //   arm speed applies; an older robot API (no /arm/speed) gets speed "slow" as before.
 // - POST /arm/teach {name}: saves where the arm is now as a pose (409 for a built in pose's name, 400 a bad name).
 // - DELETE /arm/poses/{name}: deletes a saved pose (409 for a built in one, 404 unknown).
-// - GET /arm/speed, POST /arm/speed {percent}: the global arm speed {percent, min, max} (lib/speed).
+// - GET /arm/speed, POST /arm/speed {percent}: the global arm speed {percent, min, max} (features/drive/speed).
 // - POST /arm/stop: stops the arm's motion, program or skill now.
 // - GET /gripper/state: {closed, holding, object_in_front, gap_mm, ...}; POST /gripper/open and /gripper/close answer
 //   after the stroke (about 1.5 s) with the state after it.
 // Every POST but /arm/stop is refused with 409 while a task runs.
-import { BusyError, NeedsUpdateError, post, type ArmState } from './api';
-import { send, type Reply } from './commands';
-import { fetchWithTimeout } from './connection';
-import type { TextKey } from './i18n';
-import { toArmSpeed, type ArmSpeed } from './speed';
+import { BusyError, NeedsUpdateError, post, type ArmState } from '../../lib/api';
+import { send, type Reply } from '../commands/commands';
+import { fetchWithTimeout } from '../../lib/connection';
+import type { TextKey } from '../../lib/i18n';
+import { toArmSpeed, type ArmSpeed } from '../drive/speed';
 import { toTcp, type Tcp } from './armPad';
 
 /** Poses in the order the old dashboard listed them; others follow by name. */

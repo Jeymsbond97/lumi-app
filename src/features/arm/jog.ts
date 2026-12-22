@@ -1,16 +1,16 @@
 // Hold-to-move for the body on Drive and the arm on Commands, ARM SETUP (lumi-wave api/control.py, POST /jog):
 // - axes: lift, waist, head_yaw, head_pitch (the body), j1 to j6 (the arm joints) and tcp_x, tcp_y, tcp_z (the hand in
-//   a straight line, arm base frame: x forward, y left, z up); base_drive and base_turn are the joystick's (lib/drive).
+//   a straight line, arm base frame: x forward, y left, z up); base_drive and base_turn are the joystick's (features/drive/drive).
 //   Only one body or arm axis moves at a time on the robot: a new one replaces the last.
 // - direction +1 or -1, speed 0.05 to 1 of the axis' top speed. The robot scales j1 to j6 and tcp_* by its global arm
-//   speed (/arm/speed, lib/speed), so the app sends them with speed 1 when the robot has that speed.
+//   speed (/arm/speed, features/drive/speed), so the app sends them with speed 1 when the robot has that speed.
 // - each call keeps the axis going for 0.35 s more (HOLD_S), so the app calls about every 150 ms while a finger holds
 //   the button, and /jog/stop on release (it stops every axis, the base too).
 // - the robot moves the body in small steps (lift 10 mm, waist and head yaw 3 deg, pitch 2 deg) and the arm 2 deg per
 //   step; a step that has started ends, so the body or arm may go one step further after a stop.
 // - a failed step comes back once as {"ok": true, "error": "..."} on the next call; HTTP 409 while a task runs.
 // Signs (the old dashboard's buttons): lift +1 up, waist +1 left, head_yaw +1 left, head_pitch +1 up.
-import type { AxisCommand } from './drive';
+import type { AxisCommand } from '../drive/drive';
 
 export type BodyAxis = 'lift' | 'waist' | 'head_yaw' | 'head_pitch';
 export type ArmAxis = 'j1' | 'j2' | 'j3' | 'j4' | 'j5' | 'j6';
