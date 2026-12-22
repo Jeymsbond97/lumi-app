@@ -7,17 +7,17 @@
 // one, so a picture never blanks while the next is on its way.
 import { useEffect, useState } from 'react';
 import { AppState, Pressable, StyleSheet } from 'react-native';
-import { useSteadyWindow } from '../lib/steadyWindow';
+import { useSteadyWindow } from '../../lib/steadyWindow';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
-import { cameraLayout } from '../lib/camera';
-import { setCameraOpen } from '../lib/cameraOpen';
-import { useI18n } from '../lib/i18n';
-import { useRobot } from '../lib/robot';
+import { cameraLayout } from './camera';
+import { setCameraOpen } from './cameraOpen';
+import { useI18n } from '../../lib/i18n';
+import { useRobot } from '../../lib/robot';
 import { CameraFeed } from './CameraFeed';
-import { clamp, mono } from './theme';
+import { clamp, mono } from '../../ui/theme';
 
 function CameraIcon({ size, color }: { size: number; color: string }) {
   return (

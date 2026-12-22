@@ -1,5 +1,5 @@
-// One camera's live picture (lib/camera): the newest picture asked for again and again while `active`, two pictures
-// taking turns so the shown one never blanks while the next is on its way. Used by Home's camera panel and by Drive.
+// One camera's live picture (features/camera/camera): the newest picture asked for again and again while `active`,
+// two pictures taking turns so the shown one never blanks while the next is on its way. Used by Home's camera panel and by Drive.
 // Paused (another screen, the app in the background), the last picture is dropped: coming back shows WAITING until a
 // new one has come, never minutes-old pictures (owner, 2026-11-18).
 import { useEffect, useRef, useState } from 'react';
@@ -20,9 +20,9 @@ import {
   STALE_S,
   type CameraInfo,
   type CameraName,
-} from '../lib/camera';
-import { useI18n, type TextKey } from '../lib/i18n';
-import { fonts, mono } from './theme';
+} from './camera';
+import { useI18n, type TextKey } from '../../lib/i18n';
+import { fonts, mono } from '../../ui/theme';
 
 const NAME_TEXT: Record<CameraName, TextKey> = { head: 'cameraHead', torso: 'cameraTorso' };
 /** Two failed pictures in a row and the camera shows no picture until one comes again. */

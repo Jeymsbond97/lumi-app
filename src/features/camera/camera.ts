@@ -2,7 +2,7 @@
 // The robot API keeps the newest picture of each camera at /camera/{name}/latest.jpg (the old web dashboard polls
 // it too). A picture asked for again and again works on Android, iOS and in a browser alike; MJPEG in an Image does not
 // on Android.
-import { clamp } from '../ui/theme';
+import { clamp } from '../../ui/theme';
 
 export const CAMERAS = ['head', 'torso'] as const;
 export type CameraName = (typeof CAMERAS)[number];
