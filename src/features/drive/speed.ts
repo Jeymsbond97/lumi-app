@@ -1,4 +1,4 @@
-// The speed sliders (ui/SpeedSlider.tsx) of Drive and ARM SETUP as plain numbers, in whole percents:
+// The speed sliders (features/drive/SpeedSlider.tsx) of Drive and ARM SETUP as plain numbers, in whole percents:
 // - ARM: the robot's global arm speed (GET and POST /arm/speed {percent}); every arm motion follows it, so the arm
 //   jog sends speed 1 and the robot scales it. Its range comes from the robot's reply.
 // - BODY: local only, 5 to 100 %, sent as speed = percent / 100 in /jog.

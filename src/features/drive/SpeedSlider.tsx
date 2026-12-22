@@ -1,11 +1,11 @@
 // The Drive screen's speed (style D), on the touch responder like the joystick: drag anywhere on the track, or tap minus / plus for steps of 5 %. The value is
-// whole percents (lib/speed). onChange follows the finger; onRelease comes once when it lifts; onStep after a tap.
+// whole percents (features/drive/speed). onChange follows the finger; onRelease comes once when it lifts; onStep after a tap.
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import Svg, { Path } from 'react-native-svg';
-import { fractionOf, SPEED_STEP, stepPercent, valueAt, type SpeedRange } from '../lib/speed';
-import { fonts, mono } from './theme';
+import { fractionOf, SPEED_STEP, stepPercent, valueAt, type SpeedRange } from './speed';
+import { fonts, mono } from '../../ui/theme';
 
 interface Props {
   value: number;

@@ -3,15 +3,16 @@
 // and the robot also stops by itself 0.35 s after the last command (a dropped connection, a closed app).
 // A stray touch must not drive: the pad is locked (dim, it sends nothing) until the slider under it is slid to the
 // right; sliding it back shuts it. It also locks after 5 minutes with no touch on the screen, on STOP and when the
-// app leaves the foreground (lib/driveLock).
+// app leaves the foreground (features/drive/driveLock).
 import { useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
-import { useSteadyWindow } from '../lib/steadyWindow';
+import { useSteadyWindow } from '../../lib/steadyWindow';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { BusyError, jog, jogStop } from '../lib/api';
-import { clampToPad, padToJog, type AxisCommand } from '../lib/drive';
+import { BusyError } from '../../lib/api';
+import { jog, jogStop } from '../arm/jogApi';
+import { clampToPad, padToJog, type AxisCommand } from './drive';
 import {
   fingerOf,
   lastTouchAt,
@@ -25,10 +26,10 @@ import {
   touchStart,
   unlockAt,
   type DriveLock,
-} from '../lib/driveLock';
-import { useI18n } from '../lib/i18n';
-import { useRobot } from '../lib/robot';
-import { clamp, fonts, mono } from './theme';
+} from './driveLock';
+import { useI18n } from '../../lib/i18n';
+import { useRobot } from '../../lib/robot';
+import { clamp, fonts, mono } from '../../ui/theme';
 
 const SEND_MS = 150; // the robot keeps an axis going 0.35 s after each command
 const NOTE_MS = 2500;

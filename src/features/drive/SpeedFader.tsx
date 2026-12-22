@@ -1,12 +1,12 @@
 // An upright speed fader in dark glass: the percent large in the middle, its name under it, a soft level rising from
 // the bottom, small round plus (top) and minus (bottom). Drag anywhere on it to change the value (up is faster); the
-// value is whole percents (lib/speed). onChange follows the finger, onRelease comes when it lifts, onStep after a tap.
+// value is whole percents (features/drive/speed). onChange follows the finger, onRelease comes when it lifts, onStep after a tap.
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import Svg, { Path } from 'react-native-svg';
-import { faderValue, fractionOf, SPEED_STEP, stepPercent, type SpeedRange } from '../lib/speed';
-import { fonts, mono } from './theme';
+import { faderValue, fractionOf, SPEED_STEP, stepPercent, type SpeedRange } from './speed';
+import { fonts, mono } from '../../ui/theme';
 
 /** The drawn circle of plus and minus; hitSlop makes the touch 44 px. */
 const STEP_DOT = 28;

@@ -6,8 +6,8 @@
 // chips instead. The body controls sit bottom centre over the dock, between the modes and the joystick: hidden at
 // first behind a settings button, open they are one card (the four axes over the speed), sized here so that on a phone
 // on its side the card stays under the small camera and every button is at least 44 px.
-import { CAMERA_ASPECT, type Screen } from './camera';
-import { clamp } from '../ui/theme';
+import { CAMERA_ASPECT, type Screen } from '../camera/camera';
+import { clamp } from '../../ui/theme';
 
 export interface DriveLayout {
   /** The small camera picture. */
