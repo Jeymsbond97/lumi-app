@@ -13,9 +13,9 @@ import {
   type Range,
   type Sensors,
   type Trail,
-} from '../lib/baseInfo';
-import { useI18n, type TextKey } from '../lib/i18n';
-import { fonts, mono } from './theme';
+} from '../../lib/baseInfo';
+import { useI18n, type TextKey } from '../../lib/i18n';
+import { fonts, mono } from '../../ui/theme';
 
 export type Layer = 'follow' | 'laser' | 'trail' | 'plan';
 export const LAYERS: { key: Layer; label: TextKey }[] = [

@@ -5,11 +5,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { getBaseSettings, NeedsUpdateError, saveBaseSetting } from '../lib/api';
-import { SETTING_TEXT, settingText, stepSetting, type BaseSetting, type SettingName } from '../lib/baseInfo';
-import { useI18n, type TextKey } from '../lib/i18n';
-import type { ConfirmRequest } from './ConfirmDialog';
-import { fonts, mono } from './theme';
+import { NeedsUpdateError } from '../../lib/api';
+import { getBaseSettings, saveBaseSetting } from './mapApi';
+import { SETTING_TEXT, settingText, stepSetting, type BaseSetting, type SettingName } from '../../lib/baseInfo';
+import { useI18n, type TextKey } from '../../lib/i18n';
+import type { ConfirmRequest } from '../../ui/ConfirmDialog';
+import { fonts, mono } from '../../ui/theme';
 
 type Draft = Partial<Record<SettingName, number>>;
 

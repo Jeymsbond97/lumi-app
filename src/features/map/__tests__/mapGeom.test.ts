@@ -1,4 +1,5 @@
 import {
+  centreOn,
   clampOffset,
   clampZoom,
   fitMap,
@@ -147,5 +148,13 @@ describe('the lidar scan on the map', () => {
     expect(ahead.y).toBeCloseTo(2);                         // 1 m ahead is +y
     expect(left.x).toBeCloseTo(1);                          // 1 m to the left is -x
     expect(left.y).toBeCloseTo(1);
+  });
+});
+
+describe('centreOn', () => {
+  it('puts the pixel in the middle of the view', () => {
+    const o = centreOn(100, 50, 2, 800, 400);
+    expect(o.x + 100 * 2).toBe(400);
+    expect(o.y + 50 * 2).toBe(200);
   });
 });

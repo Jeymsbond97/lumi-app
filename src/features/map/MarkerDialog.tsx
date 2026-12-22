@@ -4,13 +4,13 @@
 // Same look as NameDialog, under STOP.
 import { useEffect, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useSteadyWindow } from '../lib/steadyWindow';
-import { useKeyboardUp } from '../lib/keyboard';
+import { useSteadyWindow } from '../../lib/steadyWindow';
+import { useKeyboardUp } from '../../lib/keyboard';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
-import { useI18n, type TextKey } from '../lib/i18n';
-import { validMarkerName, type MapMarker } from '../lib/mapGeom';
-import { KindChoice } from './NameDialog';
-import { clamp, fonts, mono } from './theme';
+import { useI18n, type TextKey } from '../../lib/i18n';
+import { validMarkerName, type MapMarker } from './mapGeom';
+import { KindChoice } from '../../ui/NameDialog';
+import { clamp, fonts, mono } from '../../ui/theme';
 
 interface Props {
   /** A marker, or a no-go line (no dock, no move). */
