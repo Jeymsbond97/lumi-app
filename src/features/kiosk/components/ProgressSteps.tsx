@@ -20,7 +20,7 @@ const FILL = ['#3b82f6', '#7209b7'] as const;
 const LINE = ['#3b82f6', '#a855f7'] as const;
 const STOPPED = ['#ff2d2d', '#b81f1f'] as const;
 
-export type StepsState = 'running' | 'stopped' | 'done';
+export type StepsState = 'running' | 'stopped' | 'failed' | 'done';
 
 export function ProgressSteps({
   labels,
@@ -40,6 +40,8 @@ export function ProgressSteps({
   const last = labels.length - 1;
   const reachedAt = (i: number) => i <= step || state === 'done';
   const currentAt = (i: number) => i === step && state !== 'done';
+  /** STOP held the order or it failed: the step it is at shows red. */
+  const held = state === 'stopped' || state === 'failed';
   return (
     <View style={styles.wrap}>
       <View style={[styles.row, { paddingHorizontal: gap / 2 }]}>
@@ -50,7 +52,7 @@ export function ProgressSteps({
               size={size}
               reached={reachedAt(i)}
               current={currentAt(i)}
-              stopped={currentAt(i) && state === 'stopped'}
+              stopped={currentAt(i) && held}
             />
             {i < last && <Line width={gap} done={i < step || state === 'done'} top={size / 2} />}
           </View>
@@ -66,7 +68,7 @@ export function ProgressSteps({
               styles.label,
               { width: size + gap },
               reachedAt(i) && styles.labelOn,
-              currentAt(i) && state === 'stopped' && styles.labelStopped,
+              currentAt(i) && held && styles.labelStopped,
             ]}
           >
             {label}

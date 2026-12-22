@@ -1,4 +1,4 @@
-import { advance, checkCode, LAST_STEP, PRODUCTS, resumeOrder, startOrder, STAFF_CODE, stopOrder, typeDigit } from '../kiosk';
+import { checkCode, failOrder, isOver, LAST_STEP, PRODUCTS, STAFF_CODE, startOrder, stopOrder, toOrder, typeDigit } from '../kiosk';
 
 describe('kiosk', () => {
   it('opens only with the staff code', () => {
@@ -13,32 +13,50 @@ describe('kiosk', () => {
     expect(typed).toHaveLength(STAFF_CODE.length);
   });
 
-  it('sells the three shelf drinks and shows three more as sold out', () => {
-    expect(PRODUCTS.filter((p) => p.inStock).map((p) => p.id)).toEqual(['vitaCan', 'soymilk', 'vitaBottle']);
-    expect(PRODUCTS.filter((p) => !p.inStock).map((p) => p.id)).toEqual(['water', 'orange', 'pomegranate']);
+  it('sells the can and the soymilk; the bottle (too thin for the fingers) and three more show as sold out', () => {
+    expect(PRODUCTS.filter((p) => p.inStock).map((p) => p.id)).toEqual(['vitaCan', 'soymilk']);
+    expect(PRODUCTS.filter((p) => !p.inStock).map((p) => p.id)).toEqual(['vitaBottle', 'water', 'orange', 'pomegranate']);
   });
 
-  it('goes through every step and finishes on the last', () => {
-    let o = startOrder('vitaCan');
-    for (let i = 0; i < LAST_STEP - 1; i++) o = advance(o);
-    expect(o.state).toBe('running');
-    o = advance(o);
-    expect(o).toEqual({ product: 'vitaCan', step: LAST_STEP, state: 'done' });
-    expect(advance(o)).toBe(o);
+  it('STOP holds a running order; a finished one stays as it is', () => {
+    const stopped = stopOrder(startOrder('soymilk'));
+    expect(stopped).toEqual({ product: 'soymilk', step: 0, state: 'stopped' });
+    const done = { product: 'vitaCan' as const, step: LAST_STEP, state: 'done' as const };
+    expect(stopOrder(done)).toBe(done);
+    expect(isOver(startOrder('vitaCan'))).toBe(false);
+    expect(isOver(failOrder(startOrder('vitaCan')))).toBe(true);
+  });
+});
+
+describe("the robot's state of an order", () => {
+  const at = 1000;
+
+  it('follows the robot step by step', () => {
+    expect(toOrder({ product: 'vitaCan', step: 1, state: 'running', since: 1001 }, 'vitaCan', at)).toEqual({
+      product: 'vitaCan',
+      step: 1,
+      state: 'running',
+    });
+    expect(toOrder({ product: 'vitaCan', step: 3, state: 'stopped', since: 1001 }, 'vitaCan', at)?.state).toBe('stopped');
+    expect(toOrder({ product: 'vitaCan', step: 1, state: 'failed', since: 1001 }, 'vitaCan', at)?.state).toBe('failed');
   });
 
-  it('STOP holds the step until staff resume', () => {
-    const stopped = stopOrder(advance(startOrder('soymilk')));
-    expect(stopped.state).toBe('stopped');
-    expect(advance(stopped)).toBe(stopped);
-    const resumed = resumeOrder(stopped);
-    expect(resumed).toEqual({ product: 'soymilk', step: 1, state: 'running' });
+  it('shows every step done once delivered', () => {
+    expect(toOrder({ product: 'soymilk', step: 4, state: 'done', since: 1002 }, 'soymilk', at)).toEqual({
+      product: 'soymilk',
+      step: LAST_STEP,
+      state: 'done',
+    });
   });
 
-  it('a finished order cannot be stopped or resumed', () => {
-    let o = startOrder('vitaCan');
-    for (let i = 0; i < LAST_STEP; i++) o = advance(o);
-    expect(stopOrder(o)).toBe(o);
-    expect(resumeOrder(o)).toBe(o);
+  it('is not yet this order while the robot shows an earlier task or another product', () => {
+    expect(toOrder({ product: 'vitaCan', step: 4, state: 'done', since: 990 }, 'vitaCan', at)).toBeNull();
+    expect(toOrder({ product: 'soymilk', step: 0, state: 'running', since: 1001 }, 'vitaCan', at)).toBeNull();
+    expect(toOrder({ product: null, step: 0, state: 'idle', since: null }, 'vitaCan', at)).toBeNull();
+  });
+
+  it('keeps a step the robot sends out of range inside the steps', () => {
+    expect(toOrder({ product: 'vitaCan', step: 9, state: 'running', since: 1001 }, 'vitaCan', at)?.step).toBe(LAST_STEP);
+    expect(toOrder({ product: 'vitaCan', step: -2, state: 'running', since: 1001 }, 'vitaCan', at)?.step).toBe(0);
   });
 });

@@ -1,4 +1,4 @@
-// What staff do with an order STOP held, after the staff code: cancel it or let it go on.
+// What staff do with an order STOP held or that failed, after the staff code: cancel it or send it again.
 import { StyleSheet, Text, View } from 'react-native';
 import { useI18n } from '../../../lib/i18n';
 import { fonts, mono } from '../../../ui/theme';
@@ -7,11 +7,11 @@ import { KioskButton } from './KioskButton';
 import { KioskModal } from './KioskModal';
 
 export function StaffDialog({
-  onResume,
+  onRetry,
   onCancelOrder,
   onClose,
 }: {
-  onResume: () => void;
+  onRetry: () => void;
   onCancelOrder: () => void;
   onClose: () => void;
 }) {
@@ -22,7 +22,7 @@ export function StaffDialog({
         <Text style={styles.title}>{t('kioskStaff')}</Text>
         <View style={styles.buttons}>
           <KioskButton text={t('kioskCancelOrder')} muted onPress={onCancelOrder} />
-          <KioskButton text={t('kioskResume')} onPress={onResume} />
+          <KioskButton text={t('kioskRetry')} onPress={onRetry} />
         </View>
       </GlassCard>
     </KioskModal>

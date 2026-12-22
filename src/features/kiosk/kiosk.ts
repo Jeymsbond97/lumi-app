@@ -1,9 +1,10 @@
 // The shop kiosk: what a customer can order and the steps an order goes through.
 // Staff open it from the Dock with the staff code and leave it with the same code (owner, 2026-12-22).
-// Lumi has no shop mission yet, so an order only plays its steps on the screen: nothing here moves the robot.
+// An order is Lumi's: the robot drives to the shelf, finds the product and brings it (lumi-wave tasks/shop.py);
+// the kiosk shows the robot's own state of it (GET /shop/state), read into an Order here.
 import type { TextKey } from '../../lib/i18n';
 
-/** The staff code that opens and closes the kiosk and resumes or cancels a stopped order. */
+/** The staff code that opens and closes the kiosk and sends again or cancels a stopped or failed order. */
 export const STAFF_CODE = '1234';
 export const CODE_LENGTH = STAFF_CODE.length;
 
@@ -24,11 +25,12 @@ export interface Product {
   inStock: boolean;
 }
 
-// The top shelf holds three drinks Lumi brings; three more show below as sold out (owner, 2026-12-22).
+// The top shelf holds three drinks; three more show below as sold out (owner, 2026-12-22). The glass bottle is too
+// thin for the shop fingers' closed gap: sold out until it can be picked (owner, 2026-12-22; Thor data/shop.json off).
 export const PRODUCTS: Product[] = [
   { id: 'vitaCan', name: 'kioskVitaCan', note: 'kioskVitaCanNote', inStock: true },
   { id: 'soymilk', name: 'kioskSoymilk', note: 'kioskSoymilkNote', inStock: true },
-  { id: 'vitaBottle', name: 'kioskVitaBottle', note: 'kioskVitaBottleNote', inStock: true },
+  { id: 'vitaBottle', name: 'kioskVitaBottle', note: 'kioskVitaBottleNote', inStock: false },
   { id: 'water', name: 'kioskWater', inStock: false },
   { id: 'orange', name: 'kioskOrange', inStock: false },
   { id: 'pomegranate', name: 'kioskPomegranate', inStock: false },
@@ -37,10 +39,11 @@ export const PRODUCTS: Product[] = [
 export const STEPS: TextKey[] = ['kioskStepReceived', 'kioskStepToShelf', 'kioskStepPicked', 'kioskStepBringing', 'kioskStepDelivered'];
 export const LAST_STEP = STEPS.length - 1;
 
-/** How long each step shows while the order only plays on the screen. */
-export const STEP_MS = 4000;
+/** The robot answers an order with its state within this long, else the order did not start (the assistant refused
+ * it: busy, or holding something). */
+export const ACCEPT_MS = 8000;
 
-export type OrderState = 'running' | 'stopped' | 'done';
+export type OrderState = 'running' | 'stopped' | 'failed' | 'done';
 
 export interface Order {
   product: ProductId;
@@ -50,15 +53,29 @@ export interface Order {
 
 export const startOrder = (product: ProductId): Order => ({ product, step: 0, state: 'running' });
 
-/** The next step; reaching the last one finishes the order. A stopped or finished order stays as it is. */
-export function advance(o: Order): Order {
-  if (o.state !== 'running') return o;
-  const step = Math.min(o.step + 1, LAST_STEP);
-  return { ...o, step, state: step === LAST_STEP ? 'done' : 'running' };
-}
-
 /** STOP holds the order where it is; a finished order has nothing left to stop. */
 export const stopOrder = (o: Order): Order => (o.state === 'running' ? { ...o, state: 'stopped' } : o);
 
-/** Only staff resume, after the code. */
-export const resumeOrder = (o: Order): Order => (o.state === 'stopped' ? { ...o, state: 'running' } : o);
+export const failOrder = (o: Order): Order => ({ ...o, state: 'failed' });
+
+/** The robot's reply to GET /shop/state (tasks/shop.py kiosk_state). */
+export interface RawShopState {
+  product?: string | null;
+  step?: number;
+  state?: string;
+  since?: number | null;
+}
+
+const STATES: Record<string, OrderState> = { running: 'running', stopped: 'stopped', failed: 'failed', done: 'done' };
+
+/** The robot's state of the order given at `orderedAt` (the robot's clock, from POST /shop/order); null while the
+ * robot still shows an earlier task. */
+export function toOrder(raw: RawShopState, product: ProductId, orderedAt: number): Order | null {
+  const state = raw.state ? STATES[raw.state] : undefined;
+  if (raw.product !== product || !state || typeof raw.since !== 'number' || raw.since < orderedAt) return null;
+  const step = Math.max(0, Math.min(LAST_STEP, Math.round(raw.step ?? 0)));
+  return { product, step: state === 'done' ? LAST_STEP : step, state };
+}
+
+/** Only a running order is still changing on the robot. */
+export const isOver = (o: Order): boolean => o.state !== 'running';

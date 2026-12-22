@@ -1,6 +1,6 @@
 // The shop kiosk, full screen: a customer picks a drink and follows the order's steps. Only STOP and the language
 // stay on top; the staff lock (top left) asks for the code before going back to the robot screens, and only staff
-// resume or cancel an order that STOP held. Lumi has no shop mission yet: an order plays on screen only.
+// send again or cancel an order that STOP held or that failed. The robot runs the order (useKioskOrder).
 // Look (owner, 2026-12-22): a starfield behind, the three shelf drinks on top, the three sold out ones below at the
 // same size but not to be picked. The parts are in components/, the order's timing in useKioskOrder.
 import { useCallback, useState } from 'react';
@@ -34,7 +34,7 @@ export default function KioskScreen() {
   const { t } = useI18n();
   const inset = useSafeAreaInsets();
   const { width, height } = useSteadyWindow();
-  const { order, start, resume, clear } = useKioskOrder();
+  const { order, start, retry, clear } = useKioskOrder();
   const [picked, setPicked] = useState<Product | null>(null);
   const [codeFor, setCodeFor] = useState<CodeFor | null>(null);
   const [staffOpen, setStaffOpen] = useState(false);
@@ -117,9 +117,9 @@ export default function KioskScreen() {
             setStaffOpen(false);
             clear();
           }}
-          onResume={() => {
+          onRetry={() => {
             setStaffOpen(false);
-            resume();
+            retry();
           }}
         />
       )}
