@@ -2,8 +2,8 @@
 // real one (owner, 2026-11-18); the robot's round (lib/robot) asks them only once a second. The scene glides between
 // these readings (web/home3d.html). A robot API without /arm/joints: null, and the once-a-second joints stay in use.
 import { useEffect, useState } from 'react';
-import { getLiveArmJoints, NeedsUpdateError } from './api';
-import { keepLast, type Kept } from './stale';
+import { getLiveArmJoints, NeedsUpdateError } from '../../../lib/api';
+import { keepLast, type Kept } from '../../../lib/stale';
 
 /** One reading this often while the arm answers. */
 export const LIVE_JOINTS_MS = 200;

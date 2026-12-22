@@ -1,4 +1,4 @@
-import { bodyPoseKnown, type ArmState, type RobotStatus } from '../lib/api';
+import { bodyPoseKnown, type ArmState, type RobotStatus } from '../../../lib/api';
 
 /** What `window.lumi.setState` in web/home3d.html takes: radians and metres, in the URDF's joint frames. */
 export interface SceneState {
@@ -38,7 +38,7 @@ export function toSceneState(status: RobotStatus, armJointsDeg: number[] | null)
 
 /**
  * ARM SETUP's live arm: the robot's state in the scene's arm view. The joints go to the model as on Home: the model's
- * angles are the controller's (checked against 13 controller readings, lib/armFrame); the arm view only places the
+ * angles are the controller's (checked against 13 controller readings, features/arm/armFrame); the arm view only places the
  * arm alone in the controller's frame.
  */
 export const armSceneState = (status: RobotStatus, armJointsDeg: number[] | null): SceneState => ({

@@ -1,4 +1,4 @@
-// The 3D Lumi (web/home3d.html, bundled into scene/sceneHtml.ts by `npm run scene`) in a WebView, fed a SceneState:
+// The 3D Lumi (web/home3d.html, bundled into features/home/scene/sceneHtml.ts by `npm run scene`) in a WebView, fed a SceneState:
 // Home shows the whole robot, Commands' ARM SETUP the live arm (its `view`). Each mount is its own page, so it is
 // mounted only while it is shown (the phone has little memory). With `background` the view shows that colour from the
 // start and fades the scene in once the page has drawn its first frame with Lumi in it (no black flash).
@@ -7,9 +7,9 @@ import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Asset } from 'expo-asset';
 import { WebView, type WebViewMessageEvent, type WebViewProps } from 'react-native-webview';
-import { SCENE_HTML } from '../scene/sceneHtml';
-import type { SceneState } from '../scene/sceneState';
-import { colors } from './theme';
+import { SCENE_HTML } from './sceneHtml';
+import type { SceneState } from './sceneState';
+import { colors } from '../../../ui/theme';
 
 // react-native-webview 14 class typings resolve to `never` under React Native 0.88's strict TS API;
 // the runtime component is fine, so it is given its documented props here.
@@ -42,7 +42,7 @@ type SceneFrame = { contentWindow: { lumi?: { setState: (s: SceneState) => void 
 
 async function loadModel(): Promise<ModelSource> {
   // eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro bundles assets through require
-  const asset = Asset.fromModule(require('../../assets/model/lumi.glb'));
+  const asset = Asset.fromModule(require('../../../../assets/model/lumi.glb'));
   // while developing, the model comes from the Metro server; in a built app it is a local file
   if (asset.uri.startsWith('http')) {
     const origin = asset.uri.match(/^https?:\/\/[^/]+/)?.[0] ?? asset.uri;
