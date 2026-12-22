@@ -175,7 +175,7 @@ const en = {
   stepReceiving: 'Taking it from you',
   stepSpeaking: 'Speaking',
   stepWaiting: 'Waiting',
-  // commands screen (src/app/(robot)/commands.tsx)
+  // commands screen (src/features/commands/CommandsScreen.tsx)
   cmdGroupArm: 'Arm & objects',
   cmdGroupMission: 'Missions',
   cmdGroupArmSetup: 'Arm setup',
@@ -393,7 +393,7 @@ const en = {
   cameraTorso: 'Torso',
   cameraWaiting: 'Waiting for picture',
   cameraNoPicture: 'No picture',
-  // Drive: the body by hand (app/(robot)/drive.tsx); the arm by hand: Commands, ARM SETUP (ui/ArmSetupPanel.tsx)
+  // Drive: the body by hand (features/drive/DriveScreen.tsx); the arm by hand: Commands, ARM SETUP (features/arm/ArmSetupPanel.tsx)
   drivePitch: 'Tilt',
   driveLiftShort: 'L',
   driveWaistShort: 'W',

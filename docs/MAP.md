@@ -1,6 +1,6 @@
 # The Map screen
 
-The Dock's **MAP** opens `src/app/(robot)/map.tsx`. It shows the robot's current map and Lumi on it, and does what the
+The Dock's **MAP** opens `src/features/map/MapScreen.tsx`. It shows the robot's current map and Lumi on it, and does what the
 base's own web page does, through lumi-wave's `/map/*` endpoints (Thor `docs/05_AGV_BASE.md` §6). Home stays mounted
 while Map is open (Tabs in `src/app/(robot)/_layout.tsx`), so going back does not reload the 3D scene.
 
@@ -71,7 +71,7 @@ the sensor lists may stay at "No readings" on this base.
 
 ## E-STOP
 
-E-STOP sits right of STOP, clear of its glow ring (`src/ui/EstopButton.tsx`, in the shared layout): on the Map always, on every other screen
+E-STOP sits right of STOP, clear of its glow ring (`src/features/controls/EstopButton.tsx`, in the shared layout): on the Map always, on every other screen
 while Lumi drives or is held, so a held Lumi can always be released from wherever the app is.
 
 - **E-STOP** (red ring, a pause sign): the base's soft E-stop on (`POST /agv/estop {on: true}`, base
@@ -122,15 +122,16 @@ or a task runs.
 
 ## Code
 
-- `src/lib/mapGeom.ts`: map info, map ↔ picture coordinates, fit, zoom and pan, drag heading, true size, lidar
-  points on the map (tests in `src/lib/__tests__/mapGeom.test.ts`).
+- `src/features/map/mapGeom.ts`: map info, map ↔ picture coordinates, fit, zoom and pan, drag heading, true size, lidar
+  points on the map (tests in `src/features/map/__tests__/mapGeom.test.ts`).
 - `src/lib/baseInfo.ts`: the base's state from `/status` (`toBaseState`, `baseText`), E-STOP (`estopLook`,
   `estopShown`), sensors and planned path replies, the trail (tests in `src/lib/__tests__/baseInfo.test.ts`).
-- `src/ui/MapPanels.tsx`: the VIEW and BASE lists and the layers VIEW draws; `src/ui/EstopButton.tsx`: E-STOP.
-- `src/lib/api.ts`: `getSensors`, `getPlan`, `setEstop` (a 404 is `NeedsUpdateError`), `getMapInfo`, `mapImageUrl`, `goMarker`, `goPoint`, `saveMarker`, `deleteMarker`, `setPosition`,
-  `setPositionAtMarker`, `getScan`, `switchMap`, `getScanState`, `getScanPicture`, `startScan`, `saveScan`.
-- `src/lib/mapping.ts`: the new map's state and picture, the name rule, progress (tests in
-  `src/lib/__tests__/mapping.test.ts`).
+- `src/features/map/MapPanels.tsx`: the VIEW and BASE lists and the layers VIEW draws; `src/features/controls/EstopButton.tsx`: E-STOP.
+- `src/features/map/mapApi.ts`: the Map's calls: `getSensors`, `getPlan` (a 404 is `NeedsUpdateError`), `getMapInfo`,
+  `mapImageUrl`, `goMarker`, `goPoint`, `saveMarker`, `deleteMarker`, `setPosition`, `getScan`, `switchMap`,
+  `getScanState`, `getScanPicture`, `startScan`, `saveScan`; `setEstop` is shared, in `src/lib/api.ts`.
+- `src/features/map/mapping.ts`: the new map's state and picture, the name rule, progress (tests in
+  `src/features/map/__tests__/mapping.test.ts`).
 - `src/ui/NameDialog.tsx`: the name dialog (markers, lines, a new map).
 
 ## Needs lumi-wave (Thor)
@@ -148,7 +149,7 @@ CORS headers), then open http://localhost:8081.
 ## Settings (SETTINGS)
 
 Four of the base page's "configuration" (:9001, bottom bar, `robot-user-configuration.html`), in the navbar's list
-(`src/ui/BaseSettingsList.tsx`): Speed (max, m/s), Turn speed (max, rad/s), Stop margin and Angle margin (how close
+(`src/features/map/BaseSettingsList.tsx`): Speed (max, m/s), Turn speed (max, rad/s), Stop margin and Angle margin (how close
 to a marker and how straight on it counts as arrived, m and rad), the base page's `api_params/max_speed_linear`, `api_params/max_speed_angular`,
 `move_base/DWAPlannerROS/xy_goal_tolerance` and `yaw_goal_tolerance`, with its ranges and defaults (speed up to 1.2 m/s on our WT base, as the base page allows by robot type; 0.9 OCEAN, 0.7 others).
 

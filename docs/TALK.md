@@ -1,6 +1,6 @@
 # TALK
 
-The Dock's TALK section (`src/app/(robot)/talk.tsx`): what visitors said to Lumi and what it answered, and the
+The Dock's TALK section (`src/features/talk/TalkScreen.tsx`): what visitors said to Lumi and what it answered, and the
 assistant's errors. Saying words or asking from here (SAY, ASK, quick words) was taken out on 2026-11-23 to come back
 later; COMMANDS has SAY and ASK.
 
@@ -11,7 +11,7 @@ later; COMMANDS has SAY and ASK.
 - **Assistant chip:** Listening (green), Talking with someone (blue), Singing (yellow) or Off (dim). Off says
   "Switch on Greeter or Patrol and Lumi listens": the modes on the left switch the assistant (lumi.py) on and off.
   Talking is read from the log: words with no end of the talk since, within 45 s (`TALK_OPEN_S`).
-- **Conversation** (`ui/TalkLog.tsx`): newest at the bottom; it follows new lines unless someone has scrolled up. Each
+- **Conversation** (`features/talk/TalkLog.tsx`): newest at the bottom; it follows new lines unless someone has scrolled up. Each
   line has its clock time, who spoke (Visitor, Lumi), an EN or KO mark for the language it was spoken in, and Typed for
   words that came from a typed command. Wake words are dimmed, songs show their title, a divider marks
   "Talk ended at HH:MM". Up to 200 lines are kept while the screen is open (`KEEP_LINES`).
@@ -19,7 +19,7 @@ later; COMMANDS has SAY and ASK.
   visitors and Lumi), **ALL WORDS** (also what the mics heard that was not meant for Lumi: `heard '...' (no wake
   word)`, marked "Not for Lumi") and **ERRORS**. ERRORS turns red with a count ("Errors 3") when there are any.
 - **ERRORS:** the assistant log's error lines, newest on top, selectable; under each a FIX line with what to do
-  (`lib/talk.ts errorFix`: rules made from the error lines lumi.log had on 2026-11-24; first match wins; anything
+  (`features/talk/talk.ts errorFix`: rules made from the error lines lumi.log had on 2026-11-24; first match wins; anything
   unknown says "if it repeats, switch Greeter off and on, then send the line to the developer"). A stuck main loop has
   its own line and fix.
 - **CLEAN** empties only the view in front: CONVERSATION, ALL WORDS and ERRORS each on their own (cleaning
@@ -34,11 +34,11 @@ later; COMMANDS has SAY and ASK.
 
 | Endpoint | Used for |
 |---|---|
-| `/assistant/log?lines=600` | `{lumi_log: [lines], console: [lines]}`: the conversation, parsed in `lib/talk.ts` |
+| `/assistant/log?lines=600` | `{lumi_log: [lines], console: [lines]}`: the conversation, parsed in `features/talk/talk.ts` |
 | `/assistant/status` | `{errors: [lines], stuck, running, ...}`: ERRORS |
 | `/songs` | `{songs: [{id, title, title_ko}], singing}`: Singing and the songs' titles |
 
-They are read every 3 s while TALK is open and the app is in front, one read at a time (`lib/useTalk.ts`,
+They are read every 3 s while TALK is open and the app is in front, one read at a time (`features/talk/useTalk.ts`,
 `TALK_POLL_MS`). Both log endpoints read the end of `logs/lumi.log` only since Thor `8829b9d` (`api/server.py tail`):
 the log is near 1 GB and reading it whole took about 6 s a call; now 0.04 s.
 

@@ -1,8 +1,8 @@
 # Camera (the Drive screen)
 
-The manual control station for Lumi's body and base: `src/app/(robot)/drive.tsx`, opened from CAMERA (카메라) in the
+The manual control station for Lumi's body and base: `src/features/drive/DriveScreen.tsx`, opened from CAMERA (카메라) in the
 dock. The owner renamed the tab from DRIVE on 2026-11-19; the route, the file and the code keep the name drive.
-The arm is set up by hand on Commands, ARM SETUP (docs/COMMANDS.md, `src/ui/ArmSetupPanel.tsx`), since 2026-11-19.
+The arm is set up by hand on Commands, ARM SETUP (docs/COMMANDS.md, `src/features/arm/ArmSetupPanel.tsx`), since 2026-11-19.
 Everything here runs against the robot API (lumi-wave `api/server.py`, `api/control.py`); the request bodies below were
 read from that code on 2026-11-18.
 
@@ -21,7 +21,7 @@ The shared controls stay on top as on every screen: STOP bottom left (`POST /sto
 modes above it, the dock bottom centre, the battery top right with head, waist and lift under it, the status top left
 and the body and arm chips top centre (the body chip there enables or disables the body; Drive has no chip of its own
 since 2026-11-19). Home's camera button is not on Drive: it belongs to Home's camera panel
-(`ui/CameraPanel.tsx`), and Drive shows both cameras all the time.
+(`features/camera/CameraPanel.tsx`), and Drive shows both cameras all the time.
 
 Buttons whose part cannot move now are dimmed; a touch on one says why (enable the body first, body off). Values
 that are not known are left out, never shown as a placeholder.
@@ -45,7 +45,7 @@ that are not known are left out, never shown as a placeholder.
 - Now (2026-11-18) `robot/head.py` has `LIFT_MAX_MM = 0.0` (the head camera's cable is too short), so the lift buttons
   do nothing until that limit is raised. The arm joint jog is not collision checked on the robot (`/arm/pose` is).
 
-## Hold to move, safely (`lib/jog.ts`, `ui/useJogHold.ts`, `ui/HoldButton.tsx`; the same on ARM SETUP)
+## Hold to move, safely (`features/arm/jog.ts`, `features/arm/useJogHold.ts`, `features/arm/HoldButton.tsx`; the same on ARM SETUP)
 
 A hold sends `/jog` at once and then every 150 ms. It ends, with one `/jog/stop`, when:
 
@@ -67,11 +67,11 @@ call can arrive after the stop. If a call was still on its way at the release, a
 A press is taken only while the screen is shown, the app is in front and one finger is down. Even when the app fails
 to send a stop, the robot stops the axis by itself 0.35 s after the last call.
 
-## Speed (`lib/speed.ts`, `ui/SpeedSlider.tsx`, `ui/useDriveSpeed.ts`; the arm's is on ARM SETUP)
+## Speed (`features/drive/speed.ts`, `features/drive/SpeedSlider.tsx`, `features/drive/useDriveSpeed.ts`; the arm's is on ARM SETUP)
 
 The slider is the screen's own (the touch responder, as the joystick): drag anywhere on the track, the value is whole
 percents; minus and plus move 5 %. The value math (clamp, snap to 1 %, position to value and back, the robot reply)
-is in `lib/speed.ts` with unit tests. The arm's value (ARM SETUP) is the robot's: read on opening the group
+is in `features/drive/speed.ts` with unit tests. The arm's value (ARM SETUP) is the robot's: read on opening the group
 (retried every 5 s while it does not answer), sent when the finger lifts, and read again after a refusal so the
 slider shows what the robot has. The body's is kept in AsyncStorage (`lumi.drive.bodySpeed`, 50 % at first).
 
@@ -80,7 +80,7 @@ Robot API (2026-11-19): `GET /arm/speed` and `POST /arm/speed {percent}` answer 
 bad name. `GET /arm/poses` lists the saved poses too; `GET /arm/poses/saved` only those. `DELETE /arm/poses/{name}`:
 409 for a built in pose, 404 unknown.
 
-## Layout (`lib/driveLayout.ts`)
+## Layout (`features/drive/driveLayout.ts`)
 
 Tablet 1280 × 800 and phone on its side 844 × 390 are both covered by unit tests. The body card (`bodyCard`) is a
 translucent dark rounded card centred over the dock between the modes and the joystick, so it never covers STOP, the

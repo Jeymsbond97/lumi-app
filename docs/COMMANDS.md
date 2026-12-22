@@ -1,9 +1,9 @@
 # The Commands screen
 
-The Dock's **COMMANDS** opens `src/app/(robot)/commands.tsx`. Everything Lumi can do is one tap, or a tap and a small
+The Dock's **COMMANDS** opens `src/features/commands/CommandsScreen.tsx`. Everything Lumi can do is one tap, or a tap and a small
 choice (which object, which marker). It replaces the buttons of the old web dashboard (`~/Dev/lumi-wave/api/dashboard.html`
 on the Thor) and talks to the same lumi-api (`api/server.py`, port 8100). The request building and the reply reading
-are plain functions in `src/lib/commands.ts`, tested in `src/lib/__tests__/commands.test.ts`.
+are plain functions in `src/features/commands/commands.ts`, tested in `src/features/commands/__tests__/commands.test.ts`.
 
 ## Layout
 
@@ -15,11 +15,11 @@ are plain functions in `src/lib/commands.ts`, tested in `src/lib/__tests__/comma
   phone (landscape, about 844 × 390) fits them; the tile grid scrolls. ARM SETUP shows the arm settings panel instead
   of tiles (below). ARM & OBJECTS holds the main commands, most used first (Go charge, Wave, Sing, Follow me, Go to;
   Look and Turn first in the next row, then the rest), with all of the old MOVING and TALKING groups (owner, 2026-11-23).
-- **The joystick** (`ui/Joystick.tsx`, as on Home) sits bottom right; the tiles keep its width free on the right
+- **The joystick** (`features/drive/Joystick.tsx`, as on Home) sits bottom right; the tiles keep its width free on the right
   (owner, 2026-11-23). The task card's room on the right is kept free whether a task runs or not, so the tiles do not
   move when a card comes and goes; tile widths are whole pixels with one to spare (a fraction wrapped the fifth tile
   on the tablet).
-- **Volume** is not a tile: a speaker button on the left edge where Home has WAVE (`ui/VolumeButton.tsx`). A tap
+- **Volume** is not a tile: a speaker button on the left edge where Home has WAVE (`features/controls/VolumeButton.tsx`). A tap
   opens a small upright fader beside it, rising from the button so it stays clear of the modes: drag, or + / −;
   `GET /volume` when it opens, `POST /volume {percent}` when the finger lifts.
 - **Objects** (Take, Fetch): always cup, white cup, grey cup, bottle, apple (owner, 2026-11-24). A plain one goes as
@@ -89,17 +89,17 @@ under it (owner, 2026-11-23); CLEAR empties the line, START sends and empties it
 steps one per line in the app's language (`stepLine`), and the robot's problems; START is enabled only when there is
 an action and no problem. Moves are asked first; answers, songs and "stop" are not (`parsedMoves`).
 
-## ARM SETUP: the arm by hand (`src/ui/ArmSetupPanel.tsx`)
+## ARM SETUP: the arm by hand (`src/features/arm/ArmSetupPanel.tsx`)
 
 Moved here from the Drive screen (now the CAMERA tab) on 2026-11-19 (the owner: that screen keeps the body, the arm's controls are a settings part of
 Commands). Arm pose, Open hand and Close hand left ARM & OBJECTS with it. Laid out as Cobo π's Manual page (the arm's
-own teach pendant), in the app's dark panels; the shapes are in `lib/armPad.ts` and `ui/ArmPads.tsx`.
+own teach pendant), in the app's dark panels; the shapes are in `features/arm/armPad.ts` and `features/arm/ArmPads.tsx`.
 
 - **Header** (slim): the arm state chip (tap: power on, enable, disable, power off, asked first; `POST /arm/power
   {on}`, `POST /arm/enable {on}`) and STOP ARM (`POST /arm/stop`; always active, red outline, not the main STOP).
 - **3D simulation**: the arm alone (no Lumi body, logos hidden) mounted on its side as on Lumi, over a white grid on a mid grey
   ground, RGB triads at its base and its flange, a round XYZ orientation gizmo bottom right: the scene's `arm` view
-  (`setState({view: 'arm'})` to `web/home3d.html`, `armSceneState`), in `ui/LumiScene.tsx` as on Home. It is framed on
+  (`setState({view: 'arm'})` to `web/home3d.html`, `armSceneState`), in `features/home/scene/LumiScene.tsx` as on Home. It is framed on
   a sphere of the arm's whole reach round its shoulder, so every pose stays in the picture. It shows the real arm: the
   joints from `GET /arm/joints` 5 times a second while the arm has power (`useLiveJoints`), gliding between readings.
   The model has no gripper fingers, so the gripper is not drawn. The WebView is mounted only while ARM SETUP shows on
@@ -114,7 +114,7 @@ own teach pendant), in the app's dark panels; the shapes are in `lib/armPad.ts` 
   lines), and the RGB triad at the controller's base origin (X red, Y green, Z blue
   up, as the gizmo). The frame is fitted to 13 of the controller's own forward kinematics readings (`kine_forward`,
   2026-11-19): the model's arm frame turned a quarter turn about z and 30.4 mm along x puts the flange within 1.1 mm
-  of every reading (`flangeMm` in `lib/armFrame.ts`, all 13 in `lib/__tests__/armFrame.test.ts`). The view starts as
+  of every reading (`flangeMm` in `features/arm/armFrame.ts`, all 13 in `features/arm/__tests__/armFrame.test.ts`). The view starts as
   Cobo π's, from the same side as Home's camera (Lumi's front: the arm on the mount's left): a little from above,
   looking slightly down, the arm's usual poses filling about two thirds
   of the height and the grid the lower half. Then it is the person's: orbit, zoom and pan stay exactly where they are
@@ -141,14 +141,14 @@ own teach pendant), in the app's dark panels; the shapes are in `lib/armPad.ts` 
   (`POST /gripper/open`, `/gripper/close`); close asks first, open asks first while it holds something.
 - **Speed**: the robot's global arm speed (every arm motion follows it) on Cobo π's ticked scale: the ticks 1, 5,
   20, 50, 100 that fall inside the robot's range are labelled and sit evenly along the track, the value runs linearly
-  between two of them (`tickStops`, `tickFraction`, `tickValue`, `tickLabels` in `lib/speed.ts`); the percent in a box
+  between two of them (`tickStops`, `tickFraction`, `tickValue`, `tickLabels` in `features/drive/speed.ts`); the percent in a box
   at the top right. `GET /arm/speed` when the group shows; `POST /arm/speed {percent}` when the finger lifts. A robot
   whose `GET /arm/speed` is 404 gets the Slow, Normal, Fast button instead (0.2, 0.5, 1 as the jog speed).
 
 Controls that cannot act now are dimmed; a touch says why on the status line (enable the arm first, arm off). How
 each tap went is on the status line too: the part's name, then done, refused with the robot's reason, or no answer.
 
-Layout (`armSetupLayout` in `lib/arm.ts`):
+Layout (`armSetupLayout` in `features/arm/arm.ts`):
 
 - **Wide** when the free width is at least 48 text sizes (a tablet): the header across the top; left two thirds the
   3D view with its read-out (about two thirds of the height) over the JOINTS / POSES panel; right third SPACE ADJUST,
@@ -160,8 +160,8 @@ Layout (`armSetupLayout` in `lib/arm.ts`):
 - **Compact** otherwise (a phone on its side): the 3D view on the left (40 %,
   STOP ARM on its corner; the arm chip is the shared one in the top bar), the controls in tabs in the middle (JOINTS
   as a sideways strip of rings, POSES, MOVE: the pad and the gripper), the speed as an upright fader on the right,
-  always in view (`ui/SpeedFader.tsx`). Because the controls scroll, holds start only once the finger has stayed
-  down 120 ms without moving more than 6 px (`createDelayedPress` in `lib/jog.ts`): a scroll that starts on one
+  always in view (`features/drive/SpeedFader.tsx`). Because the controls scroll, holds start only once the finger has stayed
+  down 120 ms without moving more than 6 px (`createDelayedPress` in `features/arm/jog.ts`): a scroll that starts on one
   moves nothing, and a quick tap is one short step.
 
 Every touch area is at least 44 px; parts drawn smaller (the rings and the pad on a phone) get the rest as touch
