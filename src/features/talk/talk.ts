@@ -11,9 +11,9 @@
 //   "15:06:35 person #9426 left - stop talking", "... conversation over ..."        the talk has ended
 //   "09:03:51 dashboard: heard "                                                    the next words were typed
 //   "=== 2026-11-23 Monday ==="                                                     a new day (or a start)
-import type { Lang, TextKey } from './i18n';
-import type { Modes } from './api';
-import { assistantTalks } from './commands';
+import type { Lang, TextKey } from '../../lib/i18n';
+import type { Modes } from '../../lib/api';
+import { assistantTalks } from '../commands/commands';
 
 /** How many log lines one read asks for: the log is mostly "see #" lines (every 3 s), so 600 is about half an hour. */
 export const LOG_LINES = 600;

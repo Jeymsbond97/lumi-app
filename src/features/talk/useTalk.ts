@@ -7,7 +7,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
-import { read, toSongs, type Song } from './commands';
+import { read, toSongs, type Song } from '../commands/commands';
 import {
   afterMark,
   lastClock,

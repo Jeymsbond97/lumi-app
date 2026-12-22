@@ -1,5 +1,5 @@
-import type { Modes } from '../api';
-import { askRequest, sayRequest } from '../commands';
+import type { Modes } from '../../../lib/api';
+import { askRequest, sayRequest } from '../../commands/commands';
 import {
   afterMark,
   errorFix,

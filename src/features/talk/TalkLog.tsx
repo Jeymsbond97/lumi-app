@@ -2,11 +2,11 @@
 // It follows the newest line unless someone has scrolled up to read; scrolling back down follows again.
 import { useRef } from 'react';
 import { ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
-import { fill } from '../lib/commands';
-import { useI18n, type TextKey } from '../lib/i18n';
-import type { Song } from '../lib/commands';
-import type { TalkLine } from '../lib/talk';
-import { fonts, mono } from './theme';
+import { fill } from '../commands/commands';
+import { useI18n, type TextKey } from '../../lib/i18n';
+import type { Song } from '../commands/commands';
+import type { TalkLine } from './talk';
+import { fonts, mono } from '../../ui/theme';
 
 /** Closer than this to the bottom counts as at the bottom. */
 const FOLLOW_PX = 40;
