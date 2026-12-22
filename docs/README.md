@@ -10,6 +10,7 @@
 | [TALK.md](TALK.md) | Talking to Lumi |
 | [LUMI_MODES.md](LUMI_MODES.md) | Lumi's four modes |
 | [SORTING.md](SORTING.md) | Colour sorting |
+| [KIOSK.md](KIOSK.md) | The shop kiosk: ordering, what the customer sees, STOP |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | How the code is laid out: which folder holds which feature |
 
 ## Setup

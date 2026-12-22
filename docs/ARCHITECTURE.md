@@ -50,8 +50,10 @@ Inside a feature:
 ```
 features/kiosk/
   KioskScreen.tsx        the screen: drinks or the order, and which dialog is open
-  kiosk.ts               the rules: staff code, the drinks, an order's steps (tested in __tests__/kiosk.test.ts)
-  useKioskOrder.ts       the order in time: steps one after another, STOP holds it, back to the drinks when done
+  kiosk.ts               the rules: staff code, the drinks, the robot's state read into an order (tested in
+                         __tests__/kiosk.test.ts)
+  useKioskOrder.ts       the order on the robot: sends it, reads its steps, STOP holds it, back to the drinks when done
+  shopApi.ts             the robot's /shop/order and /shop/state
   productLook.ts         each drink's picture and colour
   images/                the drink pictures
   components/
@@ -62,6 +64,6 @@ features/kiosk/
     OrderProgress.tsx    the order under way, with ProgressSteps.tsx
     StaffLock.tsx        the lock in the corner
     CodePad.tsx          the staff code pad (also opens the kiosk from the Dock)
-    StaffDialog.tsx      resume or cancel a stopped order
+    StaffDialog.tsx      send again or cancel a stopped or failed order
     GlassCard.tsx, KioskModal.tsx, KioskButton.tsx, Glow.tsx, kioskStyles.ts   the shared look of these parts
 ```
