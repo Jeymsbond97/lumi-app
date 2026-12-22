@@ -20,7 +20,6 @@ import {
   turnText,
   type Trail,
 } from '../baseInfo';
-import { centreOn } from '../mapGeom';
 import { toStatus } from '../api';
 
 // the base part of lumi-wave /status on 2026-11-18 (Lumi on its charger), and the base's own robot_status fields
@@ -184,14 +183,6 @@ describe('the trail', () => {
     expect(trailLength(t)).toBe(TRAIL_MAX);
     expect(t[t.length - 1].at(-1)?.x).toBeCloseTo((TRAIL_MAX + 49) * 0.1);
     expect(t[0][0].x).toBeCloseTo(50 * 0.1);
-  });
-});
-
-describe('centreOn', () => {
-  it('puts the pixel in the middle of the view', () => {
-    const o = centreOn(100, 50, 2, 800, 400);
-    expect(o.x + 100 * 2).toBe(400);
-    expect(o.y + 50 * 2).toBe(200);
   });
 });
 

@@ -1,22 +1,10 @@
 import { fetchWithTimeout } from './connection';
 import type { TextKey } from './i18n';
-import type { JogCommand } from './jog';
-import {
-  toBaseSettings,
-  toBaseState,
-  toPlan,
-  toSensors,
-  type BaseSetting,
-  type BaseState,
-  type RawBase,
-  type RawSensors,
-  type Sensors,
-  type SettingName,
-} from './baseInfo';
-import { toMapInfo, type MapInfo } from './mapGeom';
-import { toScanPicture, toScanState, type ScanPicture, type ScanState } from './mapping';
-import { toRouteProgress, type RouteProgress } from './route';
+import { toBaseState, type BaseState, type RawBase } from './baseInfo';
 
+// The robot's API calls every screen needs (status, tasks, modes, STOP, power) and the helpers feature calls use:
+// getJson, post and the refusals below. A feature's own calls sit in that feature (features/map/mapApi.ts,
+// features/arm/jogApi.ts, ...).
 // Shapes of lumi-api replies (lumi-wave api/server.py), only the parts the app reads.
 // A part that does not answer comes back as { error: "..." } instead.
 interface Failed {
@@ -254,7 +242,7 @@ export function toModes(raw: RawModes): Modes {
 }
 
 // ---------- reading ----------
-async function getJson<T>(baseUrl: string, path: string, timeoutMs: number, init?: RequestInit): Promise<T> {
+export async function getJson<T>(baseUrl: string, path: string, timeoutMs: number, init?: RequestInit): Promise<T> {
   const res = await fetchWithTimeout(`${baseUrl}${path}`, timeoutMs, init);
   if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`);
   return (await res.json()) as T;
@@ -279,81 +267,6 @@ export const post = (baseUrl: string, path: string, body?: object, timeoutMs = 5
 /** STOP everything: base drive, arm program, task and the assistant. */
 export const stopAll = (baseUrl: string) => post(baseUrl, '/stop');
 
-// ---------- the map (lumi-wave /map/*, /agv/*) ----------
-export async function getMapInfo(baseUrl: string, timeoutMs = 8000): Promise<MapInfo> {
-  return toMapInfo(await getJson<Parameters<typeof toMapInfo>[0]>(baseUrl, '/map/info', timeoutMs));
-}
-
-/** The map picture in the app's dark look; `v` changes the address when the map changed (no stale cached picture). */
-export const mapImageUrl = (baseUrl: string, m: MapInfo, v: number) =>
-  `${baseUrl}/map/image?map_name=${encodeURIComponent(m.name)}&floor=${m.floor}&dark=true&v=${v}`;
-
-export const goMarker = (baseUrl: string, marker: string) => post(baseUrl, '/agv/go', { marker });
-export const goPoint = (baseUrl: string, x: number, y: number, theta: number) =>
-  post(baseUrl, '/agv/go_point', { x, y, theta });
-/** A marker where Lumi stands (no x, y) or at a point of the map; `charger`: the base docks with it. */
-export const saveMarker = (baseUrl: string, name: string, at?: { x: number; y: number; theta: number }, charger = false) =>
-  post(baseUrl, '/map/marker', { name, ...at, charger });
-export const deleteMarker = (baseUrl: string, name: string) => post(baseUrl, '/map/marker/delete', { name });
-/** A no-go line on this floor (the base never drives across it); an existing name is replaced. */
-export const saveLine = (baseUrl: string, name: string, points: { x: number; y: number }[]) =>
-  post(baseUrl, '/map/line', { name, points: points.map((q) => [q.x, q.y]) });
-export const deleteLine = (baseUrl: string, name: string) => post(baseUrl, '/map/line/delete', { name });
-/** Drive through markers in order; `loop`: there and back `rounds` times (0 = until stopped), needs the assistant.
- * Refused (BusyError) when loop is asked without Greeter or Patrol on. Says who drives it: the API or the assistant. */
-export async function startRoute(
-  baseUrl: string,
-  markers: string[],
-  opts: { pause: number; loop: boolean; rounds: number },
-): Promise<'api' | 'assistant'> {
-  try {
-    const r = await post(baseUrl, '/agv/route', { markers, ...opts });
-    return (r as { by?: string }).by === 'assistant' ? 'assistant' : 'api';
-  } catch (e) {
-    if (e instanceof Error && e.message.endsWith('HTTP 409')) throw new BusyError('busy');
-    throw e;
-  }
-}
-/** Progress of the last route the API drove (not one the assistant drives). */
-export async function getRoute(baseUrl: string, timeoutMs = 3000): Promise<RouteProgress | null> {
-  return toRouteProgress(await getJson<Parameters<typeof toRouteProgress>[0]>(baseUrl, '/agv/route', timeoutMs));
-}
-/** Stops the drive and the route. */
-export const cancelDrive = (baseUrl: string) => post(baseUrl, '/agv/cancel');
-/** Tell the base where Lumi is on the map (after a map switch, or when its icon is off). */
-export const setPosition = (baseUrl: string, x: number, y: number, theta: number) =>
-  post(baseUrl, '/map/position', { x, y, theta });
-/** What the lidar sees now: points [x ahead, y left] (m) around the base (lumi-wave /map/scan). */
-export async function getScan(baseUrl: string, timeoutMs = 5000): Promise<number[][]> {
-  return (await getJson<{ points?: number[][] }>(baseUrl, '/map/scan', timeoutMs)).points ?? [];
-}
-
-/** The base restarts with the other map; Lumi's position is set after. */
-export const switchMap = (baseUrl: string, name: string, floor: number) =>
-  post(baseUrl, '/map/switch', { map_name: name, floor }, 15000);
-
-// ---------- a new map (lumi-wave /map/scan/*, see mapping.ts) ----------
-/** A refusal (HTTP 409: busy, a scan runs already, the name is taken) as a BusyError. */
-async function orBusy<T>(call: Promise<T>): Promise<T> {
-  try {
-    return await call;
-  } catch (e) {
-    if (e instanceof Error && e.message.endsWith('HTTP 409')) throw new BusyError('busy');
-    throw e;
-  }
-}
-export async function getScanState(baseUrl: string, timeoutMs = 5000): Promise<ScanState> {
-  return toScanState(await getJson<Parameters<typeof toScanState>[0]>(baseUrl, '/map/scan/state', timeoutMs));
-}
-/** The new map as it grows; null when it has no picture yet. */
-export async function getScanPicture(baseUrl: string, name: string, floor: number, timeoutMs = 10000): Promise<ScanPicture | null> {
-  return toScanPicture(await getJson<Parameters<typeof toScanPicture>[0]>(baseUrl, '/map/scan/picture?dark=true', timeoutMs), name, floor);
-}
-/** Starts scanning a new map under `name` (the base leaves the current map until another one is switched to). */
-export const startScan = (baseUrl: string, name: string) => orBusy(post(baseUrl, '/map/scan/start', { name }, 40000));
-/** Saves the new map; the base answers once it is saved, which can take a while. */
-export const saveScan = (baseUrl: string) => orBusy(post(baseUrl, '/map/scan/save', undefined, 190000));
-
 export async function setMode(baseUrl: string, mode: Mode, on: boolean): Promise<Modes> {
   return toModes((await post(baseUrl, '/assistant/modes', { [mode]: on }, 10000)) as RawModes);
 }
@@ -369,10 +282,10 @@ export const setArmEnabled = (baseUrl: string, on: boolean) => post(baseUrl, '/a
 
 export const taskCommand = (baseUrl: string, cmd: TaskCommand) => post(baseUrl, `/tasks/${cmd}`);
 
-// ---------- the base page's extras (docs/MAP.md "Base and view") ----------
+// ---------- E-STOP and an older robot API ----------
 /** The robot's API is older than this call (HTTP 404): lumi-wave on the Thor needs the update first. */
 export class NeedsUpdateError extends Error {}
-async function orUpdate<T>(call: Promise<T>): Promise<T> {
+export async function orUpdate<T>(call: Promise<T>): Promise<T> {
   try {
     return await call;
   } catch (e) {
@@ -380,41 +293,19 @@ async function orUpdate<T>(call: Promise<T>): Promise<T> {
     throw e;
   }
 }
-/** Speed, ultrasonic and infrared ranges of the base (lumi-wave GET /agv/sensors). */
-export async function getSensors(baseUrl: string, timeoutMs = 4000): Promise<Sensors> {
-  return toSensors(await orUpdate(getJson<RawSensors>(baseUrl, '/agv/sensors', timeoutMs)));
-}
-/** The path the base plans to its goal now, map frame metres; empty when it is not driving (GET /agv/plan). */
-export async function getPlan(baseUrl: string, timeoutMs = 4000): Promise<{ x: number; y: number }[]> {
-  return toPlan(await orUpdate(getJson<{ points?: unknown }>(baseUrl, '/agv/plan', timeoutMs)));
-}
 /** E-STOP: on, the base halts where it is and its drive waits; off, the same drive goes on (POST /agv/estop). */
 export const setEstop = (baseUrl: string, on: boolean) => orUpdate(post(baseUrl, '/agv/estop', { on }, 4000));
-/** Four of the base page's configuration settings, as the base has them (GET /agv/settings). */
-export async function getBaseSettings(baseUrl: string, timeoutMs = 6000): Promise<BaseSetting[]> {
-  return toBaseSettings(await orUpdate(getJson<{ settings?: unknown }>(baseUrl, '/agv/settings', timeoutMs)));
-}
-/** Save one of them on the base, as its page does (POST /agv/settings). */
-export const saveBaseSetting = (baseUrl: string, name: SettingName, value: number) =>
-  orUpdate(post(baseUrl, '/agv/settings', { name, value }, 6000));
 
-// ---------- hold-to-move (/jog) ----------
-/** The robot refuses hand control while a task runs (HTTP 409). */
+// ---------- refusals ----------
+/** The robot refuses: hand control while a task runs, a scan already running, a name taken (HTTP 409). */
 export class BusyError extends Error {}
-
-/** Keeps one axis moving for 0.35 s more; call again about every 150 ms while the joystick or a button is held.
- * Resolves with the error the robot reports for an earlier step of a held axis (once), else null. */
-export async function jog(baseUrl: string, cmd: JogCommand): Promise<string | null> {
-  const res = await fetchWithTimeout(`${baseUrl}/jog`, 1000, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(cmd),
-  });
-  if (res.status === 409) throw new BusyError('busy');
-  if (!res.ok) throw new Error(`/jog: HTTP ${res.status}`);
-  const reply = (await res.json().catch(() => ({}))) as { error?: unknown };
-  return typeof reply.error === 'string' && reply.error ? reply.error : null;
+/** A refusal (HTTP 409: busy, a scan runs already, the name is taken) as a BusyError. */
+export async function orBusy<T>(call: Promise<T>): Promise<T> {
+  try {
+    return await call;
+  } catch (e) {
+    if (e instanceof Error && e.message.endsWith('HTTP 409')) throw new BusyError('busy');
+    throw e;
+  }
 }
 
-/** Stops every hold-to-move axis at once (the robot would also stop by itself 0.35 s after the last jog). */
-export const jogStop = (baseUrl: string) => post(baseUrl, '/jog/stop', undefined, 2000);
