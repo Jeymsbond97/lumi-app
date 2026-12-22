@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, usePathname, type Href } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useI18n, type TextKey } from '../../lib/i18n';
+import { CodePad } from '../kiosk/components/CodePad';
 import { clamp, fonts, mono } from '../../ui/theme';
 
 const NOTE_MS = 2000;
@@ -17,6 +18,8 @@ interface Section {
   /** null until the screen exists. */
   route: Href | null;
   path: string;
+  /** Opens only after the staff code (the shop kiosk). */
+  code?: boolean;
 }
 
 export const SECTIONS: Section[] = [
@@ -25,6 +28,7 @@ export const SECTIONS: Section[] = [
   { label: 'tabDrive', route: '/drive', path: '/drive' },
   { label: 'tabMap', route: '/map', path: '/map' },
   { label: 'tabTalk', route: '/talk', path: '/talk' },
+  { label: 'tabKiosk', route: '/kiosk', path: '/kiosk', code: true },
 ];
 
 export function Dock() {
@@ -33,6 +37,7 @@ export function Dock() {
   const { height: h } = useSteadyWindow();
   const inset = useSafeAreaInsets();
   const [note, setNote] = useState(false);
+  const [asking, setAsking] = useState<Href | null>(null);
   const keyboard = useKeyboardUp();
   const text = clamp(11, 0.02 * h, 15);
 
@@ -45,13 +50,15 @@ export function Dock() {
   const open = (s: Section) => {
     if (s.path === path) return;
     Haptics.selectionAsync().catch(() => {});
-    if (s.route) router.navigate(s.route);
+    if (s.route && s.code) setAsking(s.route);
+    else if (s.route) router.navigate(s.route);
     else setNote(true);
   };
 
   // with a keyboard up it rose above it, over the dialog being typed in
   if (keyboard) return null;
   return (
+    <>
     <View style={[styles.row, { bottom: 18 + inset.bottom }]} pointerEvents="box-none">
       {note && <Text style={[styles.note, { fontSize: text }]}>{t('soon')}</Text>}
       <View style={[styles.pill, { paddingHorizontal: text * 0.6, paddingVertical: text * 0.3 }]}>
@@ -79,6 +86,15 @@ export function Dock() {
         })}
       </View>
     </View>
+    <CodePad
+      open={asking !== null}
+      onClose={() => setAsking(null)}
+      onPass={() => {
+        if (asking) router.navigate(asking);
+        setAsking(null);
+      }}
+    />
+    </>
   );
 }
 
