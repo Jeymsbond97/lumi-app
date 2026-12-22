@@ -42,6 +42,7 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## Lumi app rules
 
+- Code is grouped by feature in `src/features/<feature>/` (screen, parts, logic, tests together); `src/app/` files only re-export a screen; `src/lib/` and `src/ui/` hold what several features share and import no feature. Map in `docs/ARCHITECTURE.md`.
 - Every text the app shows lives in `src/lib/i18n.tsx`, in English and Korean. Never put a UI string literal in a component.
 - UI copy uses dashes and commas only where a sentence really needs them; no dash placeholders for unknown values.
 - The 3D scene source is `web/home3d.html`; after editing it run `npm run scene` (it bundles everything, no CDN: the robot Wi-Fi has no internet).
