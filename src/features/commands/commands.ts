@@ -1,8 +1,8 @@
 // The Commands screen: what each action sends to lumi-api (lumi-wave api/server.py) and how the replies read.
-// Everything here is plain data in and out, so it is tested without a robot (src/lib/__tests__/commands.test.ts).
-import { fetchWithTimeout } from './connection';
-import type { Lang, TextKey } from './i18n';
-import type { Modes } from './api';
+// Everything here is plain data in and out, so it is tested without a robot (src/features/commands/__tests__/commands.test.ts).
+import { fetchWithTimeout } from '../../lib/connection';
+import type { Lang, TextKey } from '../../lib/i18n';
+import type { Modes } from '../../lib/api';
 
 // ---------- one request ----------
 export interface Request {

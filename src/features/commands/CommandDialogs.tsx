@@ -4,13 +4,13 @@
 // phone's keyboard does not cover it. Every footer has two buttons of one size. STOP stays on top of all of them.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ActivityIndicator, BackHandler, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useSteadyWindow } from '../lib/steadyWindow';
+import { useSteadyWindow } from '../../lib/steadyWindow';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
-import { useI18n, type TextKey } from '../lib/i18n';
-import { reasonKey, send, stepLine, stepText, toParsed, type LookDir, type Parsed, type TurnWay } from '../lib/commands';
+import { useI18n, type TextKey } from '../../lib/i18n';
+import { reasonKey, send, stepLine, stepText, toParsed, type LookDir, type Parsed, type TurnWay } from './commands';
 import Svg, { Path } from 'react-native-svg';
 import { CommandIcon, type CommandIconName } from './CommandIcon';
-import { clamp, fonts, mono } from './theme';
+import { clamp, fonts, mono } from '../../ui/theme';
 
 /** The screen's free area (distances from the screen's edges). */
 export interface Box {

@@ -1,4 +1,4 @@
-import type { Modes } from '../api';
+import type { Modes } from '../../../lib/api';
 import {
   askRequest,
   blocked,
@@ -33,7 +33,7 @@ import {
   REACH_MM,
   parseThing,
 } from '../commands';
-import { textOf } from '../i18n';
+import { textOf } from '../../../lib/i18n';
 
 // i18n stores the language; the mock stands in for the native module (jest.mock needs require here)
 // eslint-disable-next-line @typescript-eslint/no-require-imports
