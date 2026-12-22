@@ -5,16 +5,16 @@
 // 2026-11-18): Drive's BODY page shows them.
 // Battery: BatteryBadge, top right.
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSteadyWindow } from '../lib/steadyWindow';
+import { useSteadyWindow } from '../../lib/steadyWindow';
 import { router, usePathname } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ARM_TEXT, type ArmState } from '../lib/api';
-import type { TextKey } from '../lib/i18n';
-import { useI18n } from '../lib/i18n';
-import { useRobot } from '../lib/robot';
-import { ConfirmDialog } from './ConfirmDialog';
-import { clamp, fonts, mono } from './theme';
+import { ARM_TEXT, type ArmState } from '../../lib/api';
+import type { TextKey } from '../../lib/i18n';
+import { useI18n } from '../../lib/i18n';
+import { useRobot } from '../../lib/robot';
+import { ConfirmDialog } from '../../ui/ConfirmDialog';
+import { clamp, fonts, mono } from '../../ui/theme';
 import { BODY_TEXT, type BodyState, usePowerSwitch } from './usePowerSwitch';
 
 // same colours as the ring on the robot's shoulder in the 3D scene

@@ -2,13 +2,13 @@
 // a red dot. A section whose screen is not built yet is dimmed; tapping it says so for a moment.
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSteadyWindow } from '../lib/steadyWindow';
-import { useKeyboardUp } from '../lib/keyboard';
+import { useSteadyWindow } from '../../lib/steadyWindow';
+import { useKeyboardUp } from '../../lib/keyboard';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, usePathname, type Href } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { useI18n, type TextKey } from '../lib/i18n';
-import { clamp, fonts, mono } from './theme';
+import { useI18n, type TextKey } from '../../lib/i18n';
+import { clamp, fonts, mono } from '../../ui/theme';
 
 const NOTE_MS = 2000;
 

@@ -3,19 +3,19 @@
 // drag or tap + / −; the robot gets the value when the finger lifts (POST /volume). A tap outside closes it.
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSteadyWindow } from '../lib/steadyWindow';
+import { useSteadyWindow } from '../../lib/steadyWindow';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import { cameraLayout } from '../lib/camera';
-import { read, send, toVolume, volumeRequest } from '../lib/commands';
-import { useI18n } from '../lib/i18n';
-import { useRobot } from '../lib/robot';
-import { CommandIcon } from './CommandIcon';
+import { cameraLayout } from '../camera/camera';
+import { read, send, toVolume, volumeRequest } from '../commands/commands';
+import { useI18n } from '../../lib/i18n';
+import { useRobot } from '../../lib/robot';
+import { CommandIcon } from '../commands/CommandIcon';
 import { modesBox } from './ModesPanel';
-import { SpeedFader } from './SpeedFader';
+import { SpeedFader } from '../drive/SpeedFader';
 import { nameBlockBottom } from './StatusHud';
 import { stopSize } from './StopButton';
-import { clamp, fonts, mono } from './theme';
+import { clamp, fonts, mono } from '../../ui/theme';
 
 const GAP = 18; // as WaveButton: at least this from the modes below and the name above
 const RANGE = { min: 0, max: 100 };

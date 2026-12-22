@@ -5,18 +5,18 @@
 // a tap only buzzes. No words pop up over it (owner, 2026-11-18); the button's own look says held or not.
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSteadyWindow } from '../lib/steadyWindow';
+import { useSteadyWindow } from '../../lib/steadyWindow';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePathname } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Path, Rect } from 'react-native-svg';
-import { setEstop } from '../lib/api';
-import { estopLook, estopShown } from '../lib/baseInfo';
-import { useI18n } from '../lib/i18n';
-import { useRobot } from '../lib/robot';
+import { setEstop } from '../../lib/api';
+import { estopLook, estopShown } from '../../lib/baseInfo';
+import { useI18n } from '../../lib/i18n';
+import { useRobot } from '../../lib/robot';
 import { stopSize } from './StopButton';
-import { clamp, fonts, mono } from './theme';
+import { clamp, fonts, mono } from '../../ui/theme';
 
 const WANT_MS = 4000;
 const PULSE_MS = 900;

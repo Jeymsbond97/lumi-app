@@ -7,16 +7,16 @@ import { Tabs, usePathname } from 'expo-router';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { RobotProvider } from '../../lib/robot';
 import { LandingProvider, useLanding } from '../../lib/landing';
-import { noteTouch } from '../../lib/driveLock';
-import { useCameraOpen } from '../../lib/cameraOpen';
-import { StatusHud } from '../../ui/StatusHud';
-import { BatteryBadge } from '../../ui/BatteryBadge';
-import { ModesPanel } from '../../ui/ModesPanel';
-import { TaskCard } from '../../ui/TaskCard';
-import { StopButton } from '../../ui/StopButton';
-import { EstopButton } from '../../ui/EstopButton';
-import { Dock } from '../../ui/Dock';
-import { CameraPanel } from '../../ui/CameraPanel';
+import { noteTouch } from '../../features/drive/driveLock';
+import { useCameraOpen } from '../../features/camera/cameraOpen';
+import { StatusHud } from '../../features/controls/StatusHud';
+import { BatteryBadge } from '../../features/controls/BatteryBadge';
+import { ModesPanel } from '../../features/controls/ModesPanel';
+import { TaskCard } from '../../features/controls/TaskCard';
+import { StopButton } from '../../features/controls/StopButton';
+import { EstopButton } from '../../features/controls/EstopButton';
+import { Dock } from '../../features/controls/Dock';
+import { CameraPanel } from '../../features/camera/CameraPanel';
 import { colors } from '../../ui/theme';
 
 function Controls() {

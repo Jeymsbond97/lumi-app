@@ -3,13 +3,13 @@
 // inside the battery and the fill breathes; off the charger the bolt is gone. No words.
 import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useSteadyWindow } from '../lib/steadyWindow';
+import { useSteadyWindow } from '../../lib/steadyWindow';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Path, Rect } from 'react-native-svg';
-import { useI18n } from '../lib/i18n';
-import { useRobot } from '../lib/robot';
-import { clamp, fonts, mono } from './theme';
+import { useI18n } from '../../lib/i18n';
+import { useRobot } from '../../lib/robot';
+import { clamp, fonts, mono } from '../../ui/theme';
 
 /** At or under this the battery turns red. */
 export const LOW_BATTERY = 20;

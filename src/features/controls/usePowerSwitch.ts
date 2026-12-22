@@ -5,10 +5,10 @@
 // Body: disabled enables, enabled disables; a silent controller or an older robot API cannot be switched.
 import { useCallback, useEffect, useState } from 'react';
 import * as Haptics from 'expo-haptics';
-import { setArmEnabled, setArmPower, setBodyEnabled, type ArmState, type Body } from '../lib/api';
-import { useI18n, type TextKey } from '../lib/i18n';
-import { useRobot } from '../lib/robot';
-import type { ConfirmRequest } from './ConfirmDialog';
+import { setArmEnabled, setArmPower, setBodyEnabled, type ArmState, type Body } from '../../lib/api';
+import { useI18n, type TextKey } from '../../lib/i18n';
+import { useRobot } from '../../lib/robot';
+import type { ConfirmRequest } from '../../ui/ConfirmDialog';
 
 const NOTE_MS = 2500;
 const BUSY_MAX_MS = 8000;

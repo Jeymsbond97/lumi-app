@@ -4,15 +4,15 @@
 // A switch shows what the robot says, not what was tapped: it moves once the robot answers.
 import { useRef, useState } from 'react';
 import { StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
-import { useSteadyWindow } from '../lib/steadyWindow';
+import { useSteadyWindow } from '../../lib/steadyWindow';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
 import Svg, { Line } from 'react-native-svg';
-import { MODE_TEXT, MODES, setMode, type Mode } from '../lib/api';
-import { useI18n } from '../lib/i18n';
-import { useRobot } from '../lib/robot';
+import { MODE_TEXT, MODES, setMode, type Mode } from '../../lib/api';
+import { useI18n } from '../../lib/i18n';
+import { useRobot } from '../../lib/robot';
 import { stopSize } from './StopButton';
-import { clamp, fonts, mono } from './theme';
+import { clamp, fonts, mono } from '../../ui/theme';
 
 /** A slide this far (px) sets the switch to its side; less is a tap, which flips it. */
 const SLIDE_PX = 12;

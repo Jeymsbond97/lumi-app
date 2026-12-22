@@ -10,18 +10,18 @@
 // greeting (hello, thanks for the visit, who it is, a wish), the hand swinging until the words end; for someone who comes close.
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSteadyWindow } from '../lib/steadyWindow';
+import { useSteadyWindow } from '../../lib/steadyWindow';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Haptics from 'expo-haptics';
-import { blocked, byeRequest, chatRequest, reasonKey, send, toOutcome, waveRequest, type Request } from '../lib/commands';
-import { useI18n } from '../lib/i18n';
-import { useRobot } from '../lib/robot';
-import { CommandIcon } from './CommandIcon';
+import { blocked, byeRequest, chatRequest, reasonKey, send, toOutcome, waveRequest, type Request } from '../commands/commands';
+import { useI18n } from '../../lib/i18n';
+import { useRobot } from '../../lib/robot';
+import { CommandIcon } from '../commands/CommandIcon';
 import { modesBox } from './ModesPanel';
 import { nameBlockBottom } from './StatusHud';
 import { stopSize } from './StopButton';
-import { cameraLayout } from '../lib/camera';
-import { clamp, fonts, mono } from './theme';
+import { cameraLayout } from '../camera/camera';
+import { clamp, fonts, mono } from '../../ui/theme';
 
 const NOTE_MS = 3500; // a refusal stays this long
 const GAP = 18; // at least this between the buttons and the modes below them, and the name above them

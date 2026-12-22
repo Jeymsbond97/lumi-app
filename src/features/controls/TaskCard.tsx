@@ -2,14 +2,14 @@
 // Shown while a task runs and for a moment after it ends; the robot's next reply moves it on.
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useSteadyWindow } from '../lib/steadyWindow';
+import { useSteadyWindow } from '../../lib/steadyWindow';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { isEnded, stepText, taskButtons, taskCommand, type TaskCommand, type TaskPhase } from '../lib/api';
-import { useI18n, type TextKey } from '../lib/i18n';
-import { useRobot } from '../lib/robot';
-import { clamp, fonts, mono } from './theme';
+import { isEnded, stepText, taskButtons, taskCommand, type TaskCommand, type TaskPhase } from '../../lib/api';
+import { useI18n, type TextKey } from '../../lib/i18n';
+import { useRobot } from '../../lib/robot';
+import { clamp, fonts, mono } from '../../ui/theme';
 
 const PHASE_TEXT: Record<TaskPhase, TextKey> = {
   running: 'taskRunning',
