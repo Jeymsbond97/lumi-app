@@ -64,6 +64,5 @@ features/kiosk/
     OrderProgress.tsx    the order under way, with ProgressSteps.tsx
     StaffLock.tsx        the lock in the corner
     CodePad.tsx          the staff code pad (also opens the kiosk from the Dock)
-    StaffDialog.tsx      send again or cancel a stopped or failed order
     GlassCard.tsx, KioskModal.tsx, KioskButton.tsx, Glow.tsx, kioskStyles.ts   the shared look of these parts
 ```
