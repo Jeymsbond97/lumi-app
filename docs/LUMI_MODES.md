@@ -20,7 +20,7 @@ the glass who then stands 0.9 m inside came in: the visit greeting aloud and 3 w
 who was in before; a group coming in together gets one shared line ("두 분, ...", "세 분, ...", "여러분, ..."). The
 visit greeting is a hello, thanks for the visit, who Lumi is and a wish, for example "안녕하세요. 쿳션에 방문해 주셔서
 감사합니다. 저는 스마트 어시스턴트 로봇, 루미입니다. 편안하고 좋은 시간 보내세요.", one of hundreds
-(`tasks/greetings.py`). The app's WAVE and HELLO buttons say the same greeting. Staff Lumi recognises get a short line
+(`tasks/greetings.py`). The app's WAVE button says the same greeting. Staff Lumi recognises get a short line
 instead. People walking past inside or seen outside through the glass get none, and people behind
 the glass are not waved at as new people. The door's place is measured from the charger: measure it again when the
 charger or the way Lumi stands on it changes.
