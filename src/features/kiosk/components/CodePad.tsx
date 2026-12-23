@@ -1,6 +1,8 @@
 // Asks for the staff code with its own number pad, so no system keyboard opens over the kiosk.
 // A wrong code shakes the dots and clears; a tap outside the card or the Android back button closes it.
-// Look (owner, 2026-12-22): the kiosk's glass card, a lock in the blue to purple gradient, glass keys.
+// Look (owner, 2026-12-22): the kiosk's glass card, a lock in the blue to purple gradient, glass keys. Laid out
+// for the landscape kiosk (owner, 2026-12-23: it stood narrow and tall): the lock, title and dots on the left, the
+// keys on the right.
 import { useEffect, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
@@ -33,7 +35,7 @@ function Pad({ onPass, onClose }: { onPass: () => void; onClose: () => void }) {
   const { height } = useSteadyWindow();
   const [typed, setTyped] = useState('');
   const [wrong, setWrong] = useState(false);
-  const key = clamp(52, 0.085 * height, 76);
+  const key = clamp(50, 0.1 * height, 72);
   const shake = useSharedValue(0);
   const shakeStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: shake.value }],
@@ -87,29 +89,31 @@ function Pad({ onPass, onClose }: { onPass: () => void; onClose: () => void }) {
       />
       <View style={styles.center} pointerEvents="box-none">
         <Animated.View entering={ZoomIn.duration(180)} accessibilityViewIsModal>
-          <GlassCard style={[styles.card, { gap: key * 0.22 }]}>
-            <LinearGradient colors={KIOSK_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.badge}>
-              <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.2}>
-                <Rect x={5} y={11} width={14} height={10} rx={2} />
-                <Path d="M8 11V7a4 4 0 0 1 8 0v4" />
-              </Svg>
-            </LinearGradient>
-            <Text style={styles.title}>{t('kioskCodeTitle')}</Text>
-            <Animated.View style={[styles.dots, shakeStyle]}>
-              {Array.from({ length: CODE_LENGTH }, (_, i) => (
-                <View key={i} style={[styles.dot, wrong && styles.dotWrong]}>
-                  {i < typed.length && (
-                    <LinearGradient
-                      colors={KIOSK_GRADIENT}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 1 }}
-                      style={StyleSheet.absoluteFill}
-                    />
-                  )}
-                </View>
-              ))}
-            </Animated.View>
-            <Text style={[styles.wrong, !wrong && styles.hidden]}>{t('kioskCodeWrong')}</Text>
+          <GlassCard style={[styles.card, { gap: key * 0.6 }]}>
+            <View style={[styles.side, { gap: key * 0.22 }]}>
+              <LinearGradient colors={KIOSK_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.badge}>
+                <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.2}>
+                  <Rect x={5} y={11} width={14} height={10} rx={2} />
+                  <Path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                </Svg>
+              </LinearGradient>
+              <Text style={styles.title}>{t('kioskCodeTitle')}</Text>
+              <Animated.View style={[styles.dots, shakeStyle]}>
+                {Array.from({ length: CODE_LENGTH }, (_, i) => (
+                  <View key={i} style={[styles.dot, wrong && styles.dotWrong]}>
+                    {i < typed.length && (
+                      <LinearGradient
+                        colors={KIOSK_GRADIENT}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={StyleSheet.absoluteFill}
+                      />
+                    )}
+                  </View>
+                ))}
+              </Animated.View>
+              <Text style={[styles.wrong, !wrong && styles.hidden]}>{t('kioskCodeWrong')}</Text>
+            </View>
             <View style={[styles.grid, { width: key * 3 + 32 }]}>
               {KEYS.map((k, i) =>
                 k === '' ? (
@@ -162,11 +166,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   card: {
+    flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 34,
-    paddingTop: 26,
-    paddingBottom: 28,
+    paddingHorizontal: 40,
+    paddingVertical: 30,
   },
+  side: { alignItems: 'center', minWidth: 190 },
   badge: {
     width: 48,
     height: 48,
