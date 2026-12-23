@@ -1,8 +1,9 @@
 // "Order this?" after a drink is tapped: its big picture on the left, its name, short line, Cancel and Order.
+// A drink Lumi can't hold yet says so instead, with only Close (owner, 2026-12-23).
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { useI18n } from '../../../lib/i18n';
 import { fonts, mono } from '../../../ui/theme';
-import type { Product } from '../kiosk';
+import { canOrder, type Product } from '../kiosk';
 import { PRODUCT_COLOR, PRODUCT_IMAGE } from '../productLook';
 import { GlassCard, KIOSK_GRADIENT } from './GlassCard';
 import { Glow } from './Glow';
@@ -23,6 +24,7 @@ export function OrderDialog({
 }) {
   const { t } = useI18n();
   const color = PRODUCT_COLOR[product.id];
+  const can = canOrder(product);
   return (
     <KioskModal onClose={onClose}>
       <GlassCard colors={[color, KIOSK_GRADIENT[1]]} style={styles.card}>
@@ -31,12 +33,13 @@ export function OrderDialog({
           <Image source={PRODUCT_IMAGE[product.id]} style={styles.picture} resizeMode="contain" />
         </View>
         <View style={styles.side}>
-          <Text style={[styles.ask, { color }]}>{t('kioskOrderAsk')}</Text>
+          {can && <Text style={[styles.ask, { color }]}>{t('kioskOrderAsk')}</Text>}
           <Text style={[kioskText.title, styles.name, { fontSize: titleSize * 0.85 }]}>{t(product.name)}</Text>
           {product.note && <Text style={styles.note}>{t(product.note)}</Text>}
+          {!can && <Text style={styles.cant}>{t('kioskCantBring')}</Text>}
           <View style={styles.buttons}>
-            <KioskButton text={t('cancel')} muted onPress={onClose} />
-            <KioskButton text={t('kioskOrder')} color={color} onPress={onOrder} />
+            <KioskButton text={t(can ? 'cancel' : 'kioskClose')} muted={can} color={can ? undefined : color} onPress={onClose} />
+            {can && <KioskButton text={t('kioskOrder')} color={color} onPress={onOrder} />}
           </View>
         </View>
       </GlassCard>
@@ -52,5 +55,6 @@ const styles = StyleSheet.create({
   ask: { fontFamily: fonts.monoBold, fontSize: 13, letterSpacing: 2, textTransform: 'uppercase' },
   name: { textAlign: 'left' },
   note: { fontFamily: fonts.body, fontSize: 16, color: mono.soft },
+  cant: { fontFamily: fonts.semibold, fontSize: 17, color: mono.text, marginTop: 6 },
   buttons: { flexDirection: 'row', gap: 12, marginTop: 8 },
 });

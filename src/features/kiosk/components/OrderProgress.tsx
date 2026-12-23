@@ -1,6 +1,7 @@
 // The order under way: the drink's picture beside what Lumi sees now (its torso camera, which finds the drink on the
-// shelf and watches the way; a tap shows the head camera), the name, the steps, and below them what happens now: STOP
-// held it or it failed (staff are called), or it was delivered (a new order).
+// shelf and watches the way; a tap shows the head camera), the name, the steps, and below them what happens now with
+// its buttons on this page (owner, 2026-12-23): running (Pause, Stop), paused (Go on, Stop), stopped or failed (Try
+// again, Cancel order), delivered (New order).
 import { useEffect, useState } from 'react';
 import { AppState, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
@@ -20,14 +21,22 @@ export function OrderProgress({
   order,
   titleSize,
   height,
-  onStaff,
   onNew,
+  onPause,
+  onResume,
+  onStop,
+  onRetry,
+  onCancel,
 }: {
   order: Order;
   titleSize: number;
   height: number;
-  onStaff: () => void;
   onNew: () => void;
+  onPause: () => void;
+  onResume: () => void;
+  onStop: () => void;
+  onRetry: () => void;
+  onCancel: () => void;
 }) {
   const { t } = useI18n();
   const product = PRODUCTS.find((p) => p.id === order.product);
@@ -68,10 +77,28 @@ export function OrderProgress({
       <Text style={[kioskText.title, { fontSize: titleSize * 0.85 }]}>{product ? t(product.name) : ''}</Text>
       <ProgressSteps labels={STEPS.map((s) => t(s))} step={order.step} state={order.state} />
       <View style={styles.after}>
+        {order.state === 'running' && (
+          <View style={styles.buttons}>
+            <KioskButton text={t('kioskStopOrder')} muted onPress={onStop} />
+            <KioskButton text={t('kioskPause')} color={color} onPress={onPause} />
+          </View>
+        )}
+        {order.state === 'paused' && (
+          <>
+            <Text style={styles.enjoy}>{t('kioskPaused')}</Text>
+            <View style={styles.buttons}>
+              <KioskButton text={t('kioskStopOrder')} muted onPress={onStop} />
+              <KioskButton text={t('kioskResume')} color={color} onPress={onResume} />
+            </View>
+          </>
+        )}
         {(order.state === 'stopped' || order.state === 'failed') && (
           <>
             <Text style={styles.stopped}>{t(order.state === 'stopped' ? 'kioskStopped' : 'kioskFailed')}</Text>
-            <KioskButton text={t('kioskStaff')} muted onPress={onStaff} />
+            <View style={styles.buttons}>
+              <KioskButton text={t('kioskCancelOrder')} muted onPress={onCancel} />
+              <KioskButton text={t('kioskRetry')} color={color} onPress={onRetry} />
+            </View>
           </>
         )}
         {order.state === 'done' && (
@@ -95,6 +122,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.7 },
   image: { alignItems: 'center', justifyContent: 'center' },
   after: { alignItems: 'center', gap: 14, minHeight: 90 },
+  buttons: { flexDirection: 'row', gap: 12 },
   stopped: { fontFamily: fonts.semibold, fontSize: 19, color: mono.red, textAlign: 'center' },
   enjoy: { fontFamily: fonts.semibold, fontSize: 21, color: mono.text, textAlign: 'center' },
 });

@@ -1,8 +1,8 @@
 // The shop kiosk, full screen: a customer picks a drink and follows the order's steps. Only STOP and the language
-// stay on top; the staff lock (top left) asks for the code before going back to the robot screens, and only staff
-// send again or cancel an order that STOP held or that failed. The robot runs the order (useKioskOrder).
-// Look (owner, 2026-12-22): a starfield behind, the three shelf drinks on top, the three sold out ones below at the
-// same size but not to be picked. The parts are in components/, the order's timing in useKioskOrder.
+// stay on top; the staff lock (top left) asks for the code before going back to the robot screens. The order's page
+// pauses, goes on, stops, sends again or cancels it (owner, 2026-12-23). The robot runs the order (useKioskOrder).
+// Look (owner, 2026-12-22): a starfield behind, the three shelf drinks on top (one Lumi can't hold yet says so when
+// tapped), the three sold out ones below at the same size but not to be picked. The parts are in components/, the order's timing in useKioskOrder.
 import { useCallback, useState } from 'react';
 import { BackHandler, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
@@ -18,7 +18,6 @@ import { CodePad } from './components/CodePad';
 import { OrderDialog } from './components/OrderDialog';
 import { OrderProgress } from './components/OrderProgress';
 import { ShelfCard } from './components/ShelfCard';
-import { StaffDialog } from './components/StaffDialog';
 import { StaffLock } from './components/StaffLock';
 import { Starfield, STARFIELD_BG } from './components/Starfield';
 import { kioskText } from './components/kioskStyles';
@@ -28,16 +27,15 @@ const GAP = 22;
 const ROWS = [PRODUCTS.filter((p) => p.inStock), PRODUCTS.filter((p) => !p.inStock)];
 
 /** What the staff code is asked for. */
-type CodeFor = 'exit' | 'staff';
+type CodeFor = 'exit';
 
 export default function KioskScreen() {
   const { t } = useI18n();
   const inset = useSafeAreaInsets();
   const { width, height } = useSteadyWindow();
-  const { order, start, retry, clear } = useKioskOrder();
+  const { order, start, pause, resume, stop, retry, cancel, clear } = useKioskOrder();
   const [picked, setPicked] = useState<Product | null>(null);
   const [codeFor, setCodeFor] = useState<CodeFor | null>(null);
-  const [staffOpen, setStaffOpen] = useState(false);
   const titleSize = clamp(22, 0.042 * height, 38);
 
   // two rows of three cards of one size, inside the screen's height
@@ -53,12 +51,7 @@ export default function KioskScreen() {
   );
 
   const passCode = () => {
-    const what = codeFor;
     setCodeFor(null);
-    if (what === 'staff') {
-      setStaffOpen(true);
-      return;
-    }
     clear();
     setPicked(null);
     router.navigate('/home');
@@ -74,8 +67,12 @@ export default function KioskScreen() {
           order={order}
           titleSize={titleSize}
           height={height}
-          onStaff={() => setCodeFor('staff')}
           onNew={clear}
+          onPause={pause}
+          onResume={resume}
+          onStop={stop}
+          onRetry={retry}
+          onCancel={cancel}
         />
       ) : (
         <View style={[styles.menu, { paddingTop: 18 + inset.top, gap: height * 0.022 }]}>
@@ -106,20 +103,6 @@ export default function KioskScreen() {
           onOrder={() => {
             start(picked.id);
             setPicked(null);
-          }}
-        />
-      )}
-
-      {staffOpen && order && (
-        <StaffDialog
-          onClose={() => setStaffOpen(false)}
-          onCancelOrder={() => {
-            setStaffOpen(false);
-            clear();
-          }}
-          onRetry={() => {
-            setStaffOpen(false);
-            retry();
           }}
         />
       )}

@@ -20,7 +20,7 @@ const FILL = ['#3b82f6', '#7209b7'] as const;
 const LINE = ['#3b82f6', '#a855f7'] as const;
 const STOPPED = ['#ff2d2d', '#b81f1f'] as const;
 
-export type StepsState = 'running' | 'stopped' | 'failed' | 'done';
+export type StepsState = 'running' | 'paused' | 'stopped' | 'failed' | 'done';
 
 export function ProgressSteps({
   labels,

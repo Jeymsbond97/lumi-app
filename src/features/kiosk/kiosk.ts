@@ -4,7 +4,7 @@
 // the kiosk shows the robot's own state of it (GET /shop/state), read into an Order here.
 import type { TextKey } from '../../lib/i18n';
 
-/** The staff code that opens and closes the kiosk and sends again or cancels a stopped or failed order. */
+/** The staff code that opens and closes the kiosk. */
 export const STAFF_CODE = '1234';
 export const CODE_LENGTH = STAFF_CODE.length;
 
@@ -23,14 +23,17 @@ export interface Product {
   note?: TextKey;
   /** Only what sits on Lumi's shelf can be ordered; the rest shows as sold out. */
   inStock: boolean;
+  /** On the shelf but Lumi's fingers can't hold it yet: it stays on the shelf row and its dialog says so. */
+  canBring?: boolean;
 }
 
 // The top shelf holds three drinks; three more show below as sold out (owner, 2026-12-22). The glass bottle is too
-// thin for the shop fingers' closed gap: sold out until it can be picked (owner, 2026-12-22; Thor data/shop.json off).
+// thin for the shop fingers' closed gap: it stays on the top row, and its dialog says Lumi can't hold it yet
+// (owner, 2026-12-23; Thor data/shop.json off).
 export const PRODUCTS: Product[] = [
   { id: 'vitaCan', name: 'kioskVitaCan', note: 'kioskVitaCanNote', inStock: true },
   { id: 'soymilk', name: 'kioskSoymilk', note: 'kioskSoymilkNote', inStock: true },
-  { id: 'vitaBottle', name: 'kioskVitaBottle', note: 'kioskVitaBottleNote', inStock: false },
+  { id: 'vitaBottle', name: 'kioskVitaBottle', note: 'kioskVitaBottleNote', inStock: true, canBring: false },
   { id: 'water', name: 'kioskWater', inStock: false },
   { id: 'orange', name: 'kioskOrange', inStock: false },
   { id: 'pomegranate', name: 'kioskPomegranate', inStock: false },
@@ -43,7 +46,7 @@ export const LAST_STEP = STEPS.length - 1;
  * it: busy, or holding something). */
 export const ACCEPT_MS = 8000;
 
-export type OrderState = 'running' | 'stopped' | 'failed' | 'done';
+export type OrderState = 'running' | 'paused' | 'stopped' | 'failed' | 'done';
 
 export interface Order {
   product: ProductId;
@@ -53,8 +56,8 @@ export interface Order {
 
 export const startOrder = (product: ProductId): Order => ({ product, step: 0, state: 'running' });
 
-/** STOP holds the order where it is; a finished order has nothing left to stop. */
-export const stopOrder = (o: Order): Order => (o.state === 'running' ? { ...o, state: 'stopped' } : o);
+/** STOP ends the order where it is; a finished order has nothing left to stop. */
+export const stopOrder = (o: Order): Order => (isOver(o) ? o : { ...o, state: 'stopped' });
 
 export const failOrder = (o: Order): Order => ({ ...o, state: 'failed' });
 
@@ -66,7 +69,16 @@ export interface RawShopState {
   since?: number | null;
 }
 
-const STATES: Record<string, OrderState> = { running: 'running', stopped: 'stopped', failed: 'failed', done: 'done' };
+const STATES: Record<string, OrderState> = {
+  running: 'running',
+  paused: 'paused',
+  stopped: 'stopped',
+  failed: 'failed',
+  done: 'done',
+};
+
+/** Lumi can take it off the shelf and bring it. */
+export const canOrder = (p: Product): boolean => p.inStock && p.canBring !== false;
 
 /** The robot's state of the order given at `orderedAt` (the robot's clock, from POST /shop/order); null while the
  * robot still shows an earlier task. */
@@ -77,5 +89,9 @@ export function toOrder(raw: RawShopState, product: ProductId, orderedAt: number
   return { product, step: state === 'done' ? LAST_STEP : step, state };
 }
 
-/** Only a running order is still changing on the robot. */
-export const isOver = (o: Order): boolean => o.state !== 'running';
+/** A running or paused order is still Lumi's; the rest are over. */
+export const isOver = (o: Order): boolean => o.state !== 'running' && o.state !== 'paused';
+
+/** Pause holds a running order where it is; Play goes on. */
+export const pauseOrder = (o: Order): Order => (o.state === 'running' ? { ...o, state: 'paused' } : o);
+export const resumeOrder = (o: Order): Order => (o.state === 'paused' ? { ...o, state: 'running' } : o);

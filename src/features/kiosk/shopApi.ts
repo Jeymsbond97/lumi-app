@@ -10,3 +10,9 @@ export async function orderProduct(baseUrl: string, product: ProductId): Promise
 
 export const getShopState = (baseUrl: string, timeoutMs = 3000) =>
   getJson<RawShopState>(baseUrl, '/shop/state', timeoutMs);
+
+/** Pause holds the order where it is (the base stops now, an arm move in progress ends first); resume goes on. */
+export const pauseOrderOnRobot = (baseUrl: string) => post(baseUrl, '/tasks/pause', {}, 5000);
+export const resumeOrderOnRobot = (baseUrl: string) => post(baseUrl, '/tasks/resume', {}, 5000);
+/** Stops the order's task, the base and the arm. */
+export const stopOrderOnRobot = (baseUrl: string) => post(baseUrl, '/tasks/stop', {}, 5000);

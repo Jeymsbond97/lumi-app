@@ -1,4 +1,18 @@
-import { checkCode, failOrder, isOver, LAST_STEP, PRODUCTS, STAFF_CODE, startOrder, stopOrder, toOrder, typeDigit } from '../kiosk';
+import {
+  canOrder,
+  checkCode,
+  failOrder,
+  isOver,
+  LAST_STEP,
+  pauseOrder,
+  PRODUCTS,
+  resumeOrder,
+  STAFF_CODE,
+  startOrder,
+  stopOrder,
+  toOrder,
+  typeDigit,
+} from '../kiosk';
 
 describe('kiosk', () => {
   it('opens only with the staff code', () => {
@@ -13,9 +27,20 @@ describe('kiosk', () => {
     expect(typed).toHaveLength(STAFF_CODE.length);
   });
 
-  it('sells the can and the soymilk; the bottle (too thin for the fingers) and three more show as sold out', () => {
-    expect(PRODUCTS.filter((p) => p.inStock).map((p) => p.id)).toEqual(['vitaCan', 'soymilk']);
-    expect(PRODUCTS.filter((p) => !p.inStock).map((p) => p.id)).toEqual(['vitaBottle', 'water', 'orange', 'pomegranate']);
+  it('keeps three drinks on the shelf row; the bottle (too thin for the fingers) is there but not to be ordered', () => {
+    expect(PRODUCTS.filter((p) => p.inStock).map((p) => p.id)).toEqual(['vitaCan', 'soymilk', 'vitaBottle']);
+    expect(PRODUCTS.filter((p) => !p.inStock).map((p) => p.id)).toEqual(['water', 'orange', 'pomegranate']);
+    expect(PRODUCTS.filter(canOrder).map((p) => p.id)).toEqual(['vitaCan', 'soymilk']);
+  });
+
+  it('pauses a running order and goes on with it; a paused order is not over', () => {
+    const paused = pauseOrder(startOrder('soymilk'));
+    expect(paused.state).toBe('paused');
+    expect(isOver(paused)).toBe(false);
+    expect(resumeOrder(paused).state).toBe('running');
+    expect(stopOrder(paused).state).toBe('stopped');
+    const failed = failOrder(startOrder('soymilk'));
+    expect(pauseOrder(failed)).toBe(failed);
   });
 
   it('STOP holds a running order; a finished one stays as it is', () => {
@@ -39,6 +64,7 @@ describe("the robot's state of an order", () => {
     });
     expect(toOrder({ product: 'vitaCan', step: 3, state: 'stopped', since: 1001 }, 'vitaCan', at)?.state).toBe('stopped');
     expect(toOrder({ product: 'vitaCan', step: 1, state: 'failed', since: 1001 }, 'vitaCan', at)?.state).toBe('failed');
+    expect(toOrder({ product: 'vitaCan', step: 1, state: 'paused', since: 1001 }, 'vitaCan', at)?.state).toBe('paused');
   });
 
   it('shows every step done once delivered', () => {
