@@ -70,8 +70,10 @@ export async function getScanState(baseUrl: string, timeoutMs = 5000): Promise<S
 export async function getScanPicture(baseUrl: string, name: string, floor: number, timeoutMs = 10000): Promise<ScanPicture | null> {
   return toScanPicture(await getJson<Parameters<typeof toScanPicture>[0]>(baseUrl, '/map/scan/picture?dark=true', timeoutMs), name, floor);
 }
-/** Starts scanning a new map under `name` (the base leaves the current map until another one is switched to). */
-export const startScan = (baseUrl: string, name: string) => orBusy(post(baseUrl, '/map/scan/start', { name }, 40000));
+/** Starts scanning a new map under `name` (the base leaves the current map until another one is switched to);
+ *  `extend`: scans on the map `name` that exists, at its own resolution (a wall added or taken away). */
+export const startScan = (baseUrl: string, name: string, extend = false) =>
+  orBusy(post(baseUrl, '/map/scan/start', { name, ...(extend ? { extend: true } : {}) }, 40000));
 /** Saves the new map; the base answers once it is saved, which can take a while. */
 export const saveScan = (baseUrl: string) => orBusy(post(baseUrl, '/map/scan/save', undefined, 190000));
 

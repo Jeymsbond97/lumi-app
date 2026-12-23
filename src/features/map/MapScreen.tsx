@@ -907,7 +907,8 @@ export default function MapScreen() {
     }, failedNote);
   };
 
-  // MAPPING: a name, a confirm, then the base scans while Lumi is driven by the joystick
+  // MAPPING: a new map (a name, a confirm) or the map in use scanned on (a wall added or taken away, owner
+  // 2026-12-23), then the base scans while Lumi is driven by the joystick
   const beginMapping = () => {
     setMenu(null);
     setPositioning(false);
@@ -916,8 +917,31 @@ export default function MapScreen() {
     setPicked(null);
     setPoint(null);
     setLitLine(null);
-    setNaming('map');
+    if (!info?.name) return setNaming('map');
+    const current = info.name;
+    setAsk({
+      title: t('mapMapping'),
+      choices: [
+        { text: t('mapScanNew'), onPress: () => setNaming('map') },
+        { text: `${t('mapScanGoOn')} ${current}`, onPress: () => goOnMapping(current) },
+      ],
+    });
   };
+  const goOnMapping = (name: string) =>
+    setAsk({
+      title: `${t('mapScanGoOnAsk')} ${name}`,
+      choices: [
+        {
+          text: t('mapScanStart'),
+          onPress: () =>
+            startScan(url, name, true).then(() => {
+              setScanning({ mapping: true, name, floor: 1, pose: null, progress: null });
+              setControl(true);
+              setNote({ key: 'mapScanHint' });
+            }, failedNote),
+        },
+      ],
+    });
   const startMapping = (name: string) => {
     setNaming(null);
     setAsk({
