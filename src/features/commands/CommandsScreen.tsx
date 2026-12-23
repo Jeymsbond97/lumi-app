@@ -395,8 +395,8 @@ export default function CommandsScreen() {
     fit: true,
     options: things.map((x) => ({ id: thingId(x), label: thingText(x, t), note: x.seen ? t('cmdSeen') : undefined })),
   };
-  /** A choice of where: one dropdown (Here first when it may be here, then every marker on the map in name order,
-   *  the charger a marker like the others). FETCH, GO TO and CARRY alike (owner, 2026-11-24: the grid with its own
+  /** A choice of where: one dropdown (Here first when it may be here, then the charger, then every marker on the map
+   *  in name order). FETCH, GO TO and CARRY alike (owner, 2026-11-24: the grid with its own
    *  Charger row was long and hard to read). */
   const placeField = (key: string, title: TextKey, here: boolean): ChoiceField => ({
     key,
@@ -406,7 +406,11 @@ export default function CommandsScreen() {
     options: [
       ...(here ? [{ id: 'here', label: t('cmdHere'), icon: 'come' as const }] : []),
       ...[...markers]
-        .sort((x, y) => x.localeCompare(y, undefined, { numeric: true, sensitivity: 'base' }))
+        .sort(
+          (x, y) =>
+            Number(y === DOCK_MARKER) - Number(x === DOCK_MARKER) ||
+            x.localeCompare(y, undefined, { numeric: true, sensitivity: 'base' }),
+        )
         .map((m) => ({ id: m, label: m })),
     ],
   });

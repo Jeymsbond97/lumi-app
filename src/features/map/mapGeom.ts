@@ -51,13 +51,17 @@ export function toMapInfo(raw: RawMapInfo): MapInfo {
     resolution: raw.resolution ?? 0.05,
     originX: raw.origin_x ?? 0,
     originY: raw.origin_y ?? 0,
-    markers: (raw.markers ?? []).map((m) => ({
-      name: m.name,
-      x: m.x,
-      y: m.y,
-      theta: m.theta ?? 0,
-      dock: m.name === dock || m.type === 11,
-    })),
+    // the charger first always, the rest in the robot's order (the newest first): the MARKERS and ROUTE lists
+    // (owner, 2026-12-23: a new marker pushed home down)
+    markers: (raw.markers ?? [])
+      .map((m) => ({
+        name: m.name,
+        x: m.x,
+        y: m.y,
+        theta: m.theta ?? 0,
+        dock: m.name === dock || m.type === 11,
+      }))
+      .sort((a, b) => Number(b.name === dock) - Number(a.name === dock)),
     lines: (raw.lines ?? [])
       .map((l) => ({ name: l.name, points: (l.points ?? []).map(([x, y]) => ({ x, y })) }))
       .filter((l) => l.points.length >= 2),

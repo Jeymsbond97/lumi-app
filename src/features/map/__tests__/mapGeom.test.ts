@@ -38,6 +38,11 @@ const RAW = {
 };
 
 describe('toMapInfo', () => {
+  it('keeps the charger first, the other markers in the robot order', () => {
+    const m = toMapInfo({ ...RAW, markers: [{ name: 'store', x: 0, y: 0 }, { name: 'Home', x: 0, y: 0 }, { name: 'p1', x: 0, y: 0 }] });
+    expect(m.markers.map((k) => k.name)).toEqual(['Home', 'store', 'p1']);
+  });
+
   it('reads the map, its markers (the dock marked) and the other maps', () => {
     const m = toMapInfo(RAW);
     expect(m.name).toBe('cutshion_708_B_block');
