@@ -1,8 +1,8 @@
 // Asks for the staff code with its own number pad, so no system keyboard opens over the kiosk.
 // A wrong code shakes the dots and clears; a tap outside the card or the Android back button closes it.
-// Look (owner, 2026-12-22): the kiosk's glass card, a lock in the blue to purple gradient, glass keys. Laid out
-// for the landscape kiosk (owner, 2026-12-23: it stood narrow and tall): the lock, title and dots on the left, the
-// keys on the right.
+// Look (owner, 2026-12-22): the kiosk's glass card, a lock in the blue to purple gradient, glass keys. One
+// compact, nearly square card (owner, 2026-12-26: side by side it was stretched and awkward to type on): the lock and
+// title on top, the dots under them, then wide keys close together, easy to hit with a thumb.
 import { useEffect, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
@@ -35,7 +35,11 @@ function Pad({ onPass, onClose }: { onPass: () => void; onClose: () => void }) {
   const { height } = useSteadyWindow();
   const [typed, setTyped] = useState('');
   const [wrong, setWrong] = useState(false);
-  const key = clamp(50, 0.1 * height, 72);
+  // wider than tall: the card fills out sideways and stays inside a landscape screen's height
+  const keyH = clamp(40, 0.088 * height, 80);
+  const keyW = keyH * 1.5;
+  const gap = keyH * 0.16;
+  const gridW = keyW * 3 + gap * 2;
   const shake = useSharedValue(0);
   const shakeStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: shake.value }],
@@ -89,35 +93,47 @@ function Pad({ onPass, onClose }: { onPass: () => void; onClose: () => void }) {
       />
       <View style={styles.center} pointerEvents="box-none">
         <Animated.View entering={ZoomIn.duration(180)} accessibilityViewIsModal>
-          <GlassCard style={[styles.card, { gap: key * 0.6 }]}>
-            <View style={[styles.side, { gap: key * 0.22 }]}>
+          <GlassCard style={{ padding: keyH * 0.4, gap: keyH * 0.36 }}>
+            <View style={[styles.head, { width: gridW }]}>
               <LinearGradient colors={KIOSK_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.badge}>
-                <Svg width={22} height={22} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.2}>
+                <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth={2.2}>
                   <Rect x={5} y={11} width={14} height={10} rx={2} />
                   <Path d="M8 11V7a4 4 0 0 1 8 0v4" />
                 </Svg>
               </LinearGradient>
-              <Text style={styles.title}>{t('kioskCodeTitle')}</Text>
-              <Animated.View style={[styles.dots, shakeStyle]}>
-                {Array.from({ length: CODE_LENGTH }, (_, i) => (
-                  <View key={i} style={[styles.dot, wrong && styles.dotWrong]}>
-                    {i < typed.length && (
-                      <LinearGradient
-                        colors={KIOSK_GRADIENT}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 1 }}
-                        style={StyleSheet.absoluteFill}
-                      />
-                    )}
-                  </View>
-                ))}
-              </Animated.View>
-              <Text style={[styles.wrong, !wrong && styles.hidden]}>{t('kioskCodeWrong')}</Text>
+              <Text style={[styles.title, wrong && styles.titleWrong]} numberOfLines={1} accessibilityLiveRegion="polite">
+                {t(wrong ? 'kioskCodeWrong' : 'kioskCodeTitle')}
+              </Text>
+              <Pressable
+                onPress={onClose}
+                hitSlop={10}
+                accessibilityRole="button"
+                accessibilityLabel={t('cancel')}
+                style={({ pressed }) => [styles.close, pressed && styles.keyPressed]}
+              >
+                <Svg width={16} height={16} viewBox="0 0 24 24" stroke={mono.text} strokeWidth={2.4} strokeLinecap="round">
+                  <Path d="M5 5l14 14M19 5L5 19" />
+                </Svg>
+              </Pressable>
             </View>
-            <View style={[styles.grid, { width: key * 3 + 32 }]}>
+            <Animated.View style={[styles.dots, shakeStyle]}>
+              {Array.from({ length: CODE_LENGTH }, (_, i) => (
+                <View key={i} style={[styles.dot, wrong && styles.dotWrong]}>
+                  {i < typed.length && (
+                    <LinearGradient
+                      colors={KIOSK_GRADIENT}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={StyleSheet.absoluteFill}
+                    />
+                  )}
+                </View>
+              ))}
+            </Animated.View>
+            <View style={[styles.grid, { width: gridW, rowGap: gap }]}>
               {KEYS.map((k, i) =>
                 k === '' ? (
-                  <View key={i} style={{ width: key, height: key }} />
+                  <View key={i} style={{ width: keyW, height: keyH }} />
                 ) : (
                   <Pressable
                     key={i}
@@ -126,15 +142,15 @@ function Pad({ onPass, onClose }: { onPass: () => void; onClose: () => void }) {
                     accessibilityLabel={k === 'del' ? t('kioskDelete') : k}
                     style={({ pressed }) => [
                       styles.key,
-                      { width: key, height: key, borderRadius: key / 2 },
+                      { width: keyW, height: keyH, borderRadius: keyH * 0.3 },
                       k === 'del' && styles.keyDel,
                       pressed && styles.keyPressed,
                     ]}
                   >
                     {k === 'del' ? (
                       <Svg
-                        width={key * 0.36}
-                        height={key * 0.36}
+                        width={keyH * 0.4}
+                        height={keyH * 0.4}
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke={mono.text}
@@ -145,7 +161,7 @@ function Pad({ onPass, onClose }: { onPass: () => void; onClose: () => void }) {
                         <Path d="M12 9l6 6M18 9l-6 6" />
                       </Svg>
                     ) : (
-                      <Text style={[styles.keyText, { fontSize: key * 0.36 }]}>{k}</Text>
+                      <Text style={[styles.keyText, { fontSize: keyH * 0.42 }]}>{k}</Text>
                     )}
                   </Pressable>
                 ),
@@ -165,38 +181,38 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 40,
-    paddingVertical: 30,
-  },
-  side: { alignItems: 'center', minWidth: 190 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   badge: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { fontFamily: fonts.title, fontSize: 20, color: mono.text },
-  dots: { flexDirection: 'row', gap: 16, marginTop: 2 },
+  title: { flex: 1, fontFamily: fonts.title, fontSize: 18, color: mono.text },
+  titleWrong: { color: mono.red },
+  close: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,255,255,0.05)',
+  },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 22 },
   dot: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
     borderWidth: 1.5,
     borderColor: 'rgba(147,197,253,0.6)',
     overflow: 'hidden',
   },
   dotWrong: { borderColor: mono.red },
-  wrong: { fontFamily: fonts.medium, fontSize: 14, color: mono.red },
-  hidden: { opacity: 0 },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    rowGap: 14,
   },
   key: {
     alignItems: 'center',
