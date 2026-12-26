@@ -3,7 +3,7 @@
 // Look (owner, 2026-12-22): the kiosk's glass card, a lock in the blue to purple gradient, glass keys. One
 // compact, nearly square card (owner, 2026-12-26: side by side it was stretched and awkward to type on): the lock and
 // title on top, the dots under them, then wide keys close together, easy to hit with a thumb.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
   FadeIn,
@@ -34,6 +34,8 @@ function Pad({ onPass, onClose }: { onPass: () => void; onClose: () => void }) {
   const { t } = useI18n();
   const { height } = useSteadyWindow();
   const [typed, setTyped] = useState('');
+  // the code as of the last press: two quick presses can come before the next draw, and none may be lost
+  const code = useRef('');
   const [wrong, setWrong] = useState(false);
   // wider than tall: the card fills out sideways and stays inside a landscape screen's height
   const keyH = clamp(40, 0.088 * height, 80);
@@ -53,24 +55,29 @@ function Pad({ onPass, onClose }: { onPass: () => void; onClose: () => void }) {
     return () => sub.remove();
   }, [onClose]);
 
+  const show = (next: string) => {
+    code.current = next;
+    setTyped(next);
+  };
+
   const press = (k: string) => {
     Haptics.selectionAsync().catch(() => {});
     if (k === 'del') {
-      setTyped((s) => s.slice(0, -1));
+      show(code.current.slice(0, -1));
       return;
     }
     setWrong(false);
-    const next = typeDigit(typed, k);
+    const next = typeDigit(code.current, k);
     if (next.length < CODE_LENGTH) {
-      setTyped(next);
+      show(next);
       return;
     }
     if (checkCode(next)) {
-      setTyped('');
+      show('');
       onPass();
     } else {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error).catch(() => {});
-      setTyped('');
+      show('');
       setWrong(true);
       shake.set(
         withSequence(
