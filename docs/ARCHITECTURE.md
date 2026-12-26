@@ -63,6 +63,6 @@ features/kiosk/
     OrderDialog.tsx      "Order this?"
     OrderProgress.tsx    the order under way, with ProgressSteps.tsx
     StaffLock.tsx        the lock in the corner
-    CodePad.tsx          the staff code pad (also opens the kiosk from the Dock)
+    CodePad.tsx          the staff code pad, a compact card with wide keys (also opens the kiosk from the Dock)
     GlassCard.tsx, KioskModal.tsx, KioskButton.tsx, Glow.tsx, kioskStyles.ts   the shared look of these parts
 ```
