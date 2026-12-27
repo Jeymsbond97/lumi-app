@@ -1,8 +1,8 @@
 // Asks for the staff code with its own number pad, so no system keyboard opens over the kiosk.
-// A wrong code shakes the dots and clears; a tap outside the card or the Android back button closes it.
+// A wrong code shakes the boxes and clears; a tap outside the card or the Android back button closes it.
 // Look (owner, 2026-12-22): the kiosk's glass card, a lock in the blue to purple gradient, glass keys. One
 // compact, nearly square card (owner, 2026-12-26: side by side it was stretched and awkward to type on): the lock and
-// title on top, the dots under them, then wide pill keys close together, easy to hit with a thumb.
+// title on top, a box for each digit under them, then wide pill keys close together, easy to hit with a thumb.
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
@@ -123,16 +123,19 @@ function Pad({ onPass, onClose }: { onPass: () => void; onClose: () => void }) {
                 </Svg>
               </Pressable>
             </View>
-            <Animated.View style={[styles.dots, shakeStyle]}>
+            <Animated.View style={[styles.slots, { width: gridW, gap }, shakeStyle]}>
               {Array.from({ length: CODE_LENGTH }, (_, i) => (
-                <View key={i} style={[styles.dot, wrong && styles.dotWrong]}>
+                <View
+                  key={i}
+                  style={[
+                    styles.slot,
+                    { height: keyH * 0.8, borderRadius: keyH * 0.24 },
+                    i === typed.length && styles.slotNext,
+                    wrong && styles.slotWrong,
+                  ]}
+                >
                   {i < typed.length && (
-                    <LinearGradient
-                      colors={KIOSK_GRADIENT}
-                      start={{ x: 0, y: 0 }}
-                      end={{ x: 1, y: 1 }}
-                      style={StyleSheet.absoluteFill}
-                    />
+                    <LinearGradient colors={KIOSK_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.dot} />
                   )}
                 </View>
               ))}
@@ -206,16 +209,18 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.05)',
   },
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: 22 },
-  dot: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
+  slots: { flexDirection: 'row' },
+  slot: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(0,0,0,0.28)',
     borderWidth: 1.5,
-    borderColor: 'rgba(147,197,253,0.6)',
-    overflow: 'hidden',
+    borderColor: 'rgba(255,255,255,0.12)',
   },
-  dotWrong: { borderColor: mono.red },
+  slotNext: { borderColor: 'rgba(147,197,253,0.85)' },
+  slotWrong: { borderColor: mono.red },
+  dot: { width: 14, height: 14, borderRadius: 7 },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
