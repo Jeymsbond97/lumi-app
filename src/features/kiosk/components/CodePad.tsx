@@ -2,7 +2,7 @@
 // A wrong code shakes the dots and clears; a tap outside the card or the Android back button closes it.
 // Look (owner, 2026-12-22): the kiosk's glass card, a lock in the blue to purple gradient, glass keys. One
 // compact, nearly square card (owner, 2026-12-26: side by side it was stretched and awkward to type on): the lock and
-// title on top, the dots under them, then wide keys close together, easy to hit with a thumb.
+// title on top, the dots under them, then wide pill keys close together, easy to hit with a thumb.
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
@@ -149,7 +149,7 @@ function Pad({ onPass, onClose }: { onPass: () => void; onClose: () => void }) {
                     accessibilityLabel={k === 'del' ? t('kioskDelete') : k}
                     style={({ pressed }) => [
                       styles.key,
-                      { width: keyW, height: keyH, borderRadius: keyH * 0.3 },
+                      { width: keyW, height: keyH, borderRadius: keyH / 2 },
                       k === 'del' && styles.keyDel,
                       pressed && styles.keyPressed,
                     ]}
@@ -224,14 +224,14 @@ const styles = StyleSheet.create({
   key: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.05)',
+    backgroundColor: 'rgba(96,130,255,0.1)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
+    borderColor: 'rgba(147,170,253,0.22)',
   },
   keyDel: { backgroundColor: 'transparent', borderColor: 'transparent' },
   keyPressed: {
-    backgroundColor: 'rgba(59,130,246,0.35)',
-    borderColor: 'rgba(168,85,247,0.8)',
+    backgroundColor: 'rgba(139,92,246,0.55)',
+    borderColor: 'rgba(196,167,255,0.9)',
   },
   keyText: { fontFamily: fonts.semibold, color: mono.text },
 });
