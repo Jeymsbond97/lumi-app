@@ -1,8 +1,8 @@
 // Asks for the staff code with its own number pad, so no system keyboard opens over the kiosk.
 // A wrong code shakes the boxes and clears; a tap outside the card or the Android back button closes it.
-// Look (owner, 2026-12-22): the kiosk's glass card, a lock in the blue to purple gradient, glass keys. One
-// compact, nearly square card (owner, 2026-12-26: side by side it was stretched and awkward to type on): the lock and
-// title on top, a box for each digit under them, then wide pill keys close together, easy to hit with a thumb.
+// Look (owner, 2026-12-22): the kiosk's glass card, a lock in the blue to purple gradient, tinted glass keys. One
+// compact, nearly square card (owner, 2026-12-26: side by side it was stretched and awkward to type on): the lock,
+// the centred title and the close button on top, a box for each digit under them, then wide pill keys close together, easy to hit with a thumb.
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
@@ -108,7 +108,11 @@ function Pad({ onPass, onClose }: { onPass: () => void; onClose: () => void }) {
                   <Path d="M8 11V7a4 4 0 0 1 8 0v4" />
                 </Svg>
               </LinearGradient>
-              <Text style={[styles.title, wrong && styles.titleWrong]} numberOfLines={1} accessibilityLiveRegion="polite">
+              <Text
+                style={[styles.title, { fontSize: clamp(12, keyH * 0.26, 18) }, wrong && styles.titleWrong]}
+                numberOfLines={1}
+                accessibilityLiveRegion="polite"
+              >
                 {t(wrong ? 'kioskCodeWrong' : 'kioskCodeTitle')}
               </Text>
               <Pressable
@@ -191,20 +195,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   badge: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { flex: 1, fontFamily: fonts.title, fontSize: 18, color: mono.text },
+  title: { flex: 1, textAlign: 'center', fontFamily: fonts.title, color: mono.text },
   titleWrong: { color: mono.red },
   close: {
     width: 38,
     height: 38,
-    borderRadius: 19,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.05)',
