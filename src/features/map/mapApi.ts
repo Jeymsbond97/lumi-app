@@ -23,8 +23,9 @@ export const mapImageUrl = (baseUrl: string, m: MapInfo, v: number) =>
   `${baseUrl}/map/image?map_name=${encodeURIComponent(m.name)}&floor=${m.floor}&dark=true&v=${v}`;
 
 export const goMarker = (baseUrl: string, marker: string) => post(baseUrl, '/agv/go', { marker });
+/** Answers once the waist is back at the front (it rests toward the door on the charger), so it may take a while. */
 export const goPoint = (baseUrl: string, x: number, y: number, theta: number) =>
-  post(baseUrl, '/agv/go_point', { x, y, theta });
+  post(baseUrl, '/agv/go_point', { x, y, theta }, 20000);
 /** A marker where Lumi stands (no x, y) or at a point of the map; `charger`: the base docks with it. */
 export const saveMarker = (baseUrl: string, name: string, at?: { x: number; y: number; theta: number }, charger = false) =>
   post(baseUrl, '/map/marker', { name, ...at, charger });
