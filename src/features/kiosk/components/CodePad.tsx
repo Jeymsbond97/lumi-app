@@ -1,8 +1,8 @@
 // Asks for the staff code with its own number pad, so no system keyboard opens over the kiosk.
-// A wrong code shakes the boxes and clears; a tap outside the card or the Android back button closes it.
-// Look (owner, 2026-12-22): the kiosk's glass card, a lock in the blue to purple gradient, tinted glass keys. One
-// compact, nearly square card (owner, 2026-12-26: side by side it was stretched and awkward to type on): the lock,
-// the centred title and the close button on top, a box for each digit under them, then wide pill keys close together, easy to hit with a thumb.
+// A wrong code shakes the dots and clears; a tap outside the card or the Android back button closes it.
+// Look (owner, 2026-12-22): the kiosk's glass card, a lock in the blue to purple gradient, glass keys. One
+// compact, nearly square card (owner, 2026-12-26: side by side it was stretched and awkward to type on): the lock and
+// title on top, the dots under them, then wide keys close together, easy to hit with a thumb.
 import { useEffect, useRef, useState } from 'react';
 import { BackHandler, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, {
@@ -108,11 +108,7 @@ function Pad({ onPass, onClose }: { onPass: () => void; onClose: () => void }) {
                   <Path d="M8 11V7a4 4 0 0 1 8 0v4" />
                 </Svg>
               </LinearGradient>
-              <Text
-                style={[styles.title, { fontSize: clamp(12, keyH * 0.26, 18) }, wrong && styles.titleWrong]}
-                numberOfLines={1}
-                accessibilityLiveRegion="polite"
-              >
+              <Text style={[styles.title, wrong && styles.titleWrong]} numberOfLines={1} accessibilityLiveRegion="polite">
                 {t(wrong ? 'kioskCodeWrong' : 'kioskCodeTitle')}
               </Text>
               <Pressable
@@ -127,19 +123,16 @@ function Pad({ onPass, onClose }: { onPass: () => void; onClose: () => void }) {
                 </Svg>
               </Pressable>
             </View>
-            <Animated.View style={[styles.slots, { width: gridW, gap }, shakeStyle]}>
+            <Animated.View style={[styles.dots, shakeStyle]}>
               {Array.from({ length: CODE_LENGTH }, (_, i) => (
-                <View
-                  key={i}
-                  style={[
-                    styles.slot,
-                    { height: keyH * 0.8, borderRadius: keyH * 0.24 },
-                    i === typed.length && styles.slotNext,
-                    wrong && styles.slotWrong,
-                  ]}
-                >
+                <View key={i} style={[styles.dot, wrong && styles.dotWrong]}>
                   {i < typed.length && (
-                    <LinearGradient colors={KIOSK_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.dot} />
+                    <LinearGradient
+                      colors={KIOSK_GRADIENT}
+                      start={{ x: 0, y: 0 }}
+                      end={{ x: 1, y: 1 }}
+                      style={StyleSheet.absoluteFill}
+                    />
                   )}
                 </View>
               ))}
@@ -156,7 +149,7 @@ function Pad({ onPass, onClose }: { onPass: () => void; onClose: () => void }) {
                     accessibilityLabel={k === 'del' ? t('kioskDelete') : k}
                     style={({ pressed }) => [
                       styles.key,
-                      { width: keyW, height: keyH, borderRadius: keyH / 2 },
+                      { width: keyW, height: keyH, borderRadius: keyH * 0.3 },
                       k === 'del' && styles.keyDel,
                       pressed && styles.keyPressed,
                     ]}
@@ -195,36 +188,34 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  head: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   badge: {
     width: 38,
     height: 38,
-    borderRadius: 12,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: { flex: 1, textAlign: 'center', fontFamily: fonts.title, color: mono.text },
+  title: { flex: 1, fontFamily: fonts.title, fontSize: 18, color: mono.text },
   titleWrong: { color: mono.red },
   close: {
     width: 38,
     height: 38,
-    borderRadius: 12,
+    borderRadius: 19,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.05)',
   },
-  slots: { flexDirection: 'row' },
-  slot: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(0,0,0,0.28)',
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: 22 },
+  dot: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
     borderWidth: 1.5,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: 'rgba(147,197,253,0.6)',
+    overflow: 'hidden',
   },
-  slotNext: { borderColor: 'rgba(147,197,253,0.85)' },
-  slotWrong: { borderColor: mono.red },
-  dot: { width: 14, height: 14, borderRadius: 7 },
+  dotWrong: { borderColor: mono.red },
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -233,14 +224,14 @@ const styles = StyleSheet.create({
   key: {
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(96,130,255,0.1)',
+    backgroundColor: 'rgba(255,255,255,0.05)',
     borderWidth: 1,
-    borderColor: 'rgba(147,170,253,0.22)',
+    borderColor: 'rgba(255,255,255,0.1)',
   },
   keyDel: { backgroundColor: 'transparent', borderColor: 'transparent' },
   keyPressed: {
-    backgroundColor: 'rgba(139,92,246,0.55)',
-    borderColor: 'rgba(196,167,255,0.9)',
+    backgroundColor: 'rgba(59,130,246,0.35)',
+    borderColor: 'rgba(168,85,247,0.8)',
   },
   keyText: { fontFamily: fonts.semibold, color: mono.text },
 });
