@@ -107,6 +107,8 @@ own teach pendant), in the app's dark panels; the shapes are in `features/arm/ar
   `window.LUMI_STATE` before it runs), so Lumi's whole body never flashes first. The card and the page are the simulation's grey from the first paint
   (`LumiScene background`), and the scene fades in over 200 ms once the page has drawn its first frame with the arm
   (its `drawn` message): no black flash. Home's view is unchanged.
+  When its page loses the graphics, is ended by the system, or draws nothing for 25 s, `LumiScene` opens it again by itself
+  (`sceneRetry.ts`); Home's 3D page draws nothing while another screen shows, so the graphics are free for this one.
 - **Joint angles and frame**: the joints go to the model exactly as on Home (the model's angles are the
   controller's), and the arm view draws the arm alone in the controller's own frame, z up, as it is mounted on Lumi:
   on its side, J1 level along x, its base on a plain grey plate and post where the torso holds it, the floor grid

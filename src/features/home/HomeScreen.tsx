@@ -31,7 +31,7 @@ export default function Home() {
   return (
     <View style={styles.root}>
       <View style={styles.web}>
-        <LumiScene state={scene} onReady={() => setSceneReady(true)} />
+        <LumiScene state={scene} active={focused} onReady={() => setSceneReady(true)} />
       </View>
       <Joystick />
       {/* left, above the modes (owner, 2026-11-20); like every control it waits for the 3D robot */}

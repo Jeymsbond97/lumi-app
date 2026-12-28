@@ -132,13 +132,16 @@ function frameHome() {
   controls.enablePan = arm;
   controls.minPolarAngle = arm ? 0.01 * Math.PI : POLAR_MIN;
   controls.maxPolarAngle = arm ? 0.62 * Math.PI : POLAR_MAX;
-  zoomed = false;
+  zoomed = false; touched = false;
   controls.update();
 }
 // when zoomed in, sliding one finger up or down moves the view along the robot
 // (finger up goes towards the head); at the full view it tilts as usual (Home only)
 var POLAR_MIN = 0.12 * Math.PI, POLAR_MAX = 0.56 * Math.PI;
 var zoomed = false, slideY = null;
+// the person turned or zoomed the view themselves: a new size then keeps it (double tap: the start view again)
+var touched = false;
+controls.addEventListener('start', () => { touched = true; });
 frameHome();
 function isZoomed() { return camera.position.distanceTo(controls.target) < viewDistance * 0.85; }
 canvas.addEventListener('pointerdown', e => { slideY = e.clientY; });
@@ -689,11 +692,14 @@ const clock = new THREE.Clock();
 let lastW = innerWidth, lastH = innerHeight;
 function resize() {
   const w = innerWidth, h = innerHeight;
+  // on Android the page can run before its view has a size: 0 / 0 made the camera's place NaN for good and only the
+  // plain background was left (ARM SETUP without its arm, 2026-12-28)
+  if (!w || !h) return;
   renderer.setSize(w, h, false);
   camera.aspect = w / h; camera.updateProjectionMatrix();
   // reframe only when the screen really changes (turning the phone), not when browser bars slide
-  // (the arm view keeps the person's own view)
-  if (view === 'home' && (Math.abs(h - lastH) > 120 || Math.abs(w - lastW) > 120)) frameHome();
+  // (the arm view is framed anew at each size until the person turns it, then keeps their own view)
+  if (view === 'home' ? Math.abs(h - lastH) > 120 || Math.abs(w - lastW) > 120 : !touched) frameHome();
   lastW = w; lastH = h;
   pMat.uniforms.uPx.value = renderer.getPixelRatio() * h / 900;
 }
@@ -702,6 +708,11 @@ addEventListener('resize', resize); resize();
 const camDir = new THREE.Vector3();
 let drawnSent = false;
 let frames = 0, fpsSince = performance.now();
+// the graphics memory was taken away (short of memory, or another 3D page): nothing is drawn any more, the app opens
+// the page again
+canvas.addEventListener('webglcontextlost', () => {
+  window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'lost' }));
+});
 function adaptQuality() {
   frames++;
   const now = performance.now(), span = now - fpsSince;
@@ -719,7 +730,8 @@ function adaptQuality() {
     pMat.uniforms.uPx.value = pixelRatio * innerHeight / 900;
   }
 }
-renderer.setAnimationLoop(() => {
+function drawFrame() {
+  if (!innerWidth || !innerHeight) return;         // no size yet: nothing to draw, and not "drawn"
   adaptQuality();
   glideStep(performance.now());
   const t = clock.getElapsedTime();
@@ -741,7 +753,13 @@ renderer.setAnimationLoop(() => {
     drawnSent = true;
     window.ReactNativeWebView?.postMessage(JSON.stringify({ type: 'drawn' }));
   }
-});
+}
+renderer.setAnimationLoop(drawFrame);
+// a page nobody sees (Home behind another screen) draws nothing, so the graphics are free for the one that shows
+window.lumi.setPaused = p => {
+  frames = 0; fpsSince = performance.now();
+  renderer.setAnimationLoop(p ? null : drawFrame);
+};
 </script>
 </body>
 </html>
