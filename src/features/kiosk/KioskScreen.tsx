@@ -7,7 +7,6 @@ import { useCallback, useState } from 'react';
 import { BackHandler, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useI18n } from '../../lib/i18n';
 import { useSteadyWindow } from '../../lib/steadyWindow';
 import { clamp } from '../../ui/theme';
@@ -84,10 +83,8 @@ export default function KioskScreen() {
           <View style={{ gap: GAP }}>
             {ROWS.map((row, r) => (
               <View key={r} style={[styles.row, { gap: GAP }]}>
-                {row.map((p, i) => (
-                  <Animated.View key={p.id} entering={FadeInDown.delay(80 * (3 * r + i)).duration(380)}>
-                    <ShelfCard product={p} w={cardW} h={cardH} onPress={() => setPicked(p)} />
-                  </Animated.View>
+                {row.map((p) => (
+                  <ShelfCard key={p.id} product={p} w={cardW} h={cardH} onPress={() => setPicked(p)} />
                 ))}
               </View>
             ))}
