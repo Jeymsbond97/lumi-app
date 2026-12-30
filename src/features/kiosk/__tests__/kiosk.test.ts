@@ -27,10 +27,10 @@ describe('kiosk', () => {
     expect(typed).toHaveLength(STAFF_CODE.length);
   });
 
-  it('keeps three drinks on the shelf row; the bottle (too thin for the fingers) is there but not to be ordered', () => {
+  it('keeps three drinks on the shelf row, all to be ordered', () => {
     expect(PRODUCTS.filter((p) => p.inStock).map((p) => p.id)).toEqual(['vitaCan', 'soymilk', 'vitaBottle']);
     expect(PRODUCTS.filter((p) => !p.inStock).map((p) => p.id)).toEqual(['water', 'orange', 'pomegranate']);
-    expect(PRODUCTS.filter(canOrder).map((p) => p.id)).toEqual(['vitaCan', 'soymilk']);
+    expect(PRODUCTS.filter(canOrder).map((p) => p.id)).toEqual(['vitaCan', 'soymilk', 'vitaBottle']);
   });
 
   it('pauses a running order and goes on with it; a paused order is not over', () => {

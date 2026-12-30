@@ -27,13 +27,11 @@ export interface Product {
   canBring?: boolean;
 }
 
-// The top shelf holds three drinks; three more show below as sold out (owner, 2026-12-22). The glass bottle is too
-// thin for the shop fingers' closed gap: it stays on the top row, and its dialog says Lumi can't hold it yet
-// (owner, 2026-12-23; Thor data/shop.json off).
+// The top shelf holds three drinks; three more show below as sold out (owner, 2026-12-22).
 export const PRODUCTS: Product[] = [
   { id: 'vitaCan', name: 'kioskVitaCan', note: 'kioskVitaCanNote', inStock: true },
   { id: 'soymilk', name: 'kioskSoymilk', note: 'kioskSoymilkNote', inStock: true },
-  { id: 'vitaBottle', name: 'kioskVitaBottle', note: 'kioskVitaBottleNote', inStock: true, canBring: false },
+  { id: 'vitaBottle', name: 'kioskVitaBottle', note: 'kioskVitaBottleNote', inStock: true },
   { id: 'water', name: 'kioskWater', inStock: false },
   { id: 'orange', name: 'kioskOrange', inStock: false },
   { id: 'pomegranate', name: 'kioskPomegranate', inStock: false },
