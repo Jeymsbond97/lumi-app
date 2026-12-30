@@ -1,13 +1,14 @@
 // One drink on the kiosk: its picture over a glow in its colour, name, short line and "Tap to order".
 // A sold out drink has the same card, dimmed, without the glow, with a "Sold out" mark, and cannot be tapped.
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { useI18n } from '../../../lib/i18n';
 import { fonts, mono } from '../../../ui/theme';
 import type { Product } from '../kiosk';
-import { PRODUCT_COLOR, PRODUCT_IMAGE } from '../productLook';
+import { PRODUCT_COLOR } from '../productLook';
 import { Glow } from './Glow';
+import { ProductImage } from './ProductImage';
 
 export function ShelfCard({ product, w, h, onPress }: { product: Product; w: number; h: number; onPress: () => void }) {
   const { t } = useI18n();
@@ -32,7 +33,7 @@ export function ShelfCard({ product, w, h, onPress }: { product: Product; w: num
       />
       <View style={styles.imageBox}>
         {!out && <Glow color={color} size={w * 1.05} />}
-        <Image source={PRODUCT_IMAGE[product.id]} style={{ width: w * 0.92, height: h * 0.64 }} resizeMode="contain" />
+        <ProductImage id={product.id} style={{ width: w * 0.92, height: h * 0.64 }} />
       </View>
       <View style={styles.text}>
         <Text style={styles.name} numberOfLines={1}>
