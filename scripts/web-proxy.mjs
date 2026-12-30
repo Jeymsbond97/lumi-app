@@ -6,7 +6,7 @@ import http from 'node:http';
 import net from 'node:net';
 
 const PORT = 8100;
-const HOSTS = ['192.168.10.240', '192.168.0.250', '100.74.120.24'];
+const HOSTS = ['192.168.10.240', 'lumi-thor.local', '192.168.0.138', '192.168.0.250', '100.74.120.24'];
 const CORS = {
   'access-control-allow-origin': '*',
   'access-control-allow-methods': 'GET, POST, PUT, DELETE, OPTIONS',
