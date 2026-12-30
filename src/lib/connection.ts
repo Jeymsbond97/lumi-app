@@ -10,6 +10,10 @@ export interface Candidate {
 
 export const CANDIDATES: Candidate[] = [
   { route: 'robot-wifi', baseUrl: 'http://192.168.10.240:8100' },
+  // The office router gives Lumi's address by DHCP and it changes (.250 became .138 on 2026-12-29): by name first, it
+  // follows the address; the numbers are for a tablet that cannot look up .local names.
+  { route: 'office', baseUrl: 'http://lumi-thor.local:8100' },
+  { route: 'office', baseUrl: 'http://192.168.0.138:8100' },
   { route: 'office', baseUrl: 'http://192.168.0.250:8100' },
   { route: 'remote', baseUrl: 'http://100.74.120.24:8100' }, // Tailscale, lumi-thor
   // Development only: `npm run usb` forwards the robot API through adb, for a device or emulator without network.
