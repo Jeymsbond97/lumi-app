@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 const PORT = 8100;
-const HOSTS = ['192.168.10.240', '192.168.0.250', '100.74.120.24'];
+const HOSTS = ['192.168.10.240', 'lumi-thor.local', '192.168.0.138', '192.168.0.250', '100.74.120.24'];
 const sdk = process.env.ANDROID_HOME ?? path.join(os.homedir(), 'Library/Android/sdk');
 const adb = path.join(sdk, 'platform-tools/adb');
 
