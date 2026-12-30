@@ -3,7 +3,7 @@
 // its buttons on this page (owner, 2026-12-23): running (Pause, Stop), paused (Go on, Stop), stopped or failed (Try
 // again, Cancel order), delivered (New order).
 import { useEffect, useState } from 'react';
-import { AppState, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useIsFocused } from 'expo-router';
 import { useI18n } from '../../../lib/i18n';
 import { useRobot } from '../../../lib/robot';
@@ -11,7 +11,8 @@ import { CameraFeed } from '../../camera/CameraFeed';
 import type { CameraName } from '../../camera/camera';
 import { clamp, fonts, mono } from '../../../ui/theme';
 import { PRODUCTS, STEPS, type Order } from '../kiosk';
-import { PRODUCT_COLOR, PRODUCT_IMAGE } from '../productLook';
+import { PRODUCT_COLOR } from '../productLook';
+import { ProductImage } from './ProductImage';
 import { Glow } from './Glow';
 import { KioskButton } from './KioskButton';
 import { ProgressSteps } from './ProgressSteps';
@@ -55,7 +56,7 @@ export function OrderProgress({
       <View style={styles.top}>
         <View style={[styles.image, { width: img, height: img }]}>
           <Glow color={color} size={img * 0.95} />
-          <Image source={PRODUCT_IMAGE[order.product]} style={{ width: img * 0.9, height: img }} resizeMode="contain" />
+          <ProductImage id={order.product} style={{ width: img * 0.9, height: img }} />
         </View>
         <Pressable
           onPress={() => setCamera((c) => (c === 'torso' ? 'head' : 'torso'))}
