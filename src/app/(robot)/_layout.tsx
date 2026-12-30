@@ -1,7 +1,7 @@
 // Every screen after the loading screen: Lumi is asked about once a second for all of them, and the status,
 // the modes, the current task, the cameras, the sections and STOP sit on top of each screen.
 // While the landing view still covers the screen nothing shows over it (see lib/landing).
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { Tabs, usePathname } from 'expo-router';
 import Animated, { FadeIn } from 'react-native-reanimated';
@@ -17,6 +17,7 @@ import { StopButton } from '../../features/controls/StopButton';
 import { EstopButton } from '../../features/controls/EstopButton';
 import { Dock } from '../../features/controls/Dock';
 import { CameraPanel } from '../../features/camera/CameraPanel';
+import { loadPictures } from '../../features/kiosk/pictures';
 import { colors } from '../../ui/theme';
 
 function Controls() {
@@ -67,6 +68,7 @@ function useSteadyHeight() {
 
 export default function RobotLayout() {
   const steady = useSteadyHeight();
+  useEffect(loadPictures, []); // the kiosk's drinks, on the tablet before a customer opens it
   return (
     <RobotProvider>
       <LandingProvider>
