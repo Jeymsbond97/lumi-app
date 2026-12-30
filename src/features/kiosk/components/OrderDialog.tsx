@@ -1,14 +1,15 @@
 // "Order this?" after a drink is tapped: its big picture on the left, its name, short line, Cancel and Order.
 // A drink Lumi can't hold yet says so instead, with only Close (owner, 2026-12-23).
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useI18n } from '../../../lib/i18n';
 import { fonts, mono } from '../../../ui/theme';
 import { canOrder, type Product } from '../kiosk';
-import { PRODUCT_COLOR, PRODUCT_IMAGE } from '../productLook';
+import { PRODUCT_COLOR } from '../productLook';
 import { GlassCard, KIOSK_GRADIENT } from './GlassCard';
 import { Glow } from './Glow';
 import { KioskButton } from './KioskButton';
 import { KioskModal } from './KioskModal';
+import { ProductImage } from './ProductImage';
 import { kioskText } from './kioskStyles';
 
 export function OrderDialog({
@@ -30,7 +31,7 @@ export function OrderDialog({
       <GlassCard colors={[color, KIOSK_GRADIENT[1]]} style={styles.card}>
         <View style={styles.image}>
           <Glow color={color} size={300} />
-          <Image source={PRODUCT_IMAGE[product.id]} style={styles.picture} resizeMode="contain" />
+          <ProductImage id={product.id} style={styles.picture} />
         </View>
         <View style={styles.side}>
           {can && <Text style={[styles.ask, { color }]}>{t('kioskOrderAsk')}</Text>}
