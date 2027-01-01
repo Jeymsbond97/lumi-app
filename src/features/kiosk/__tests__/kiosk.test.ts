@@ -15,7 +15,7 @@ import {
 } from '../kiosk';
 
 describe('kiosk', () => {
-  it('opens only with the staff code', () => {
+  it('is left only with the staff code', () => {
     expect(checkCode(STAFF_CODE)).toBe(true);
     expect(checkCode('0000')).toBe(false);
     expect(checkCode('')).toBe(false);

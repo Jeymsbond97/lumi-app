@@ -1,7 +1,7 @@
 # Kiosk
 
-The Kiosk tab turns the app into a shop screen for customers. Staff open it from the Dock with the staff code and
-leave it with the same code (the lock in the top left corner). On the kiosk only STOP, the language button and the
+The Kiosk tab turns the app into a shop screen for customers. It opens from the Dock with one tap, no code;
+staff leave it with the staff code (the lock in the top left corner). On the kiosk only STOP, the language button and the
 cameras (right edge, view only) stay; the Android back button does nothing.
 
 ## Ordering

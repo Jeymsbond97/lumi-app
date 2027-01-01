@@ -1,10 +1,10 @@
 // The shop kiosk: what a customer can order and the steps an order goes through.
-// Staff open it from the Dock with the staff code and leave it with the same code (owner, 2026-12-22).
+// It opens from the Dock without a code (owner, 2027-01-01); only the staff code leaves it.
 // An order is Lumi's: the robot drives to the shelf, finds the product and brings it (lumi-wave tasks/shop.py);
 // the kiosk shows the robot's own state of it (GET /shop/state), read into an Order here.
 import type { TextKey } from '../../lib/i18n';
 
-/** The staff code that opens and closes the kiosk. */
+/** The staff code that leaves the kiosk. */
 export const STAFF_CODE = '1234';
 export const CODE_LENGTH = STAFF_CODE.length;
 
