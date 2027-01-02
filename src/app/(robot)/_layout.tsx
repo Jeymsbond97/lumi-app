@@ -25,15 +25,9 @@ function Controls() {
   const path = usePathname();
   const camera = useCameraOpen(); // the camera panel covers where the task card sits
   if (covering) return null;
-  // the shop kiosk is the customer's screen: STOP and the cameras (they only show what Lumi sees) stay; everything
-  // else would let them run Lumi (owner, 2026-12-22)
-  if (path === '/kiosk')
-    return (
-      <>
-        <CameraPanel />
-        <StopButton />
-      </>
-    );
+  // the shop kiosk is the customer's screen: only STOP stays, everything else would let them run Lumi (owner,
+  // 2026-12-22). No camera panel either: the order's own page shows Lumi's camera (owner, 2027-01-03)
+  if (path === '/kiosk') return <StopButton />;
   return (
     <Animated.View style={StyleSheet.absoluteFill} entering={FadeIn.duration(450)} pointerEvents="box-none">
       <BatteryBadge />
